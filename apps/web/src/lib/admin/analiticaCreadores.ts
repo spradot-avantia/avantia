@@ -56,12 +56,13 @@ export async function cargarAnaliticaCreadores(ahora = Date.now()) {
 
   const usuario = new Map(usuarios.map((u) => [u.id, u]));
   const dueno = new Map(membresias.map((m) => [m.tenant_id, usuario.get(m.user_id)]));
+  const duenoId = new Map(membresias.map((m) => [m.tenant_id, m.user_id]));
 
   const acum = new Map<string, ResumenAcademia>();
   for (const t of tenants) {
     const d = dueno.get(t.id);
     acum.set(t.id, {
-      tenantId: t.id, nombre: t.nombre, subdomain: t.subdomain, dueno: d?.email ?? "—", creadaAt: t.created_at,
+      tenantId: t.id, nombre: t.nombre, subdomain: t.subdomain, dueno: d?.email ?? "—", duenoId: duenoId.get(t.id), creadaAt: t.created_at,
       onboardingAt: t.onboarding_completado_at, dominioPropio: !!t.custom_domain,
       cursosTotal: 0, cursosPublicados: 0, leccionesTotal: 0,
       primerCursoAt: null, primerPublicadoAt: null, primerAlumnoAt: null, primerPagoAt: null,

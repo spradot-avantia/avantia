@@ -3,6 +3,7 @@
 // Server Actions propias del editor de curso (complementan actions.ts, que no
 // se toca). Ninguna recibe tenant_id: sale de la sesion (tenantActual.ts).
 import * as archivos from "./archivos";
+import { medirExperto } from "../analitica/experto";
 import { getCurso } from "./cursos";
 import { actualizarModulo, crearLeccion, crearModulo, type ModuloPatch } from "./estructura";
 import * as materiales from "./materiales";

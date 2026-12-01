@@ -3,6 +3,7 @@
 // Server Actions del creador para tareas, revisiones y clases en vivo (ADR 038 y 039).
 // Ninguna recibe tenant_id: sale de la sesión (tenantActual.ts).
 import { revalidatePath } from "next/cache";
+import { medirExperto } from "../analitica/experto";
 import type { EntradaClase, EntradaTarea } from "../tareas/reglas";
 import { eliminarClase, guardarClase, type ClaseCreador } from "./clases";
 import { eliminarTarea, guardarRevision, guardarTarea, tareaDeLeccion, type TareaCreador } from "./tareas";
@@ -36,13 +37,19 @@ export async function guardarRevisionAction(
   publicar: boolean,
 ): Promise<Resultado<{ publicada: boolean }>> {
   const r = await seguro(() => guardarRevision(entregaId, entrada, publicar));
-  if (r.ok) revalidatePath("/revisiones");
+  if (r.ok) {
+    revalidatePath("/revisiones");
+    await medirExperto("revision_guardada", { publicada: r.data.publicada });
+  }
   return r;
 }
 
 export async function guardarClaseAction(claseId: string | null, cursoId: string, entrada: EntradaClase): Promise<Resultado<ClaseCreador>> {
   const r = await seguro(() => guardarClase(claseId, cursoId, entrada));
-  if (r.ok) revalidatePath("/clases");
+  if (r.ok) {
+    revalidatePath("/clases");
+    await medirExperto("clase_guardada", { curso_id: cursoId, nueva: claseId === null });
+  }
   return r;
 }
 

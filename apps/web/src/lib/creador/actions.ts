@@ -4,6 +4,8 @@
 // paginas/clientes. Ninguna recibe tenant_id: el tenant sale de la sesion
 // (ver tenantActual.ts). Todas devuelven Resultado serializable.
 import { revalidatePath } from "next/cache";
+import { medirExperto } from "../analitica/experto";
+import type { EventosExperto, NombreEventoExperto } from "../analitica/eventos";
 import * as academia from "./academia";
 import * as pagina from "./pagina";
 import type { CambiosContenido, ClaveTemplate, PaginaAcademia } from "./paginaReglas";
@@ -34,6 +36,16 @@ async function seguro<T>(fn: () => Promise<Resultado<T>>, rutas: string[] = []):
   }
 }
 
+/** Si la acción salió bien, registra el evento del experto (ADR 049) y devuelve el mismo resultado. */
+async function medido<T, E extends NombreEventoExperto>(
+  r: Resultado<T>,
+  evento: E,
+  props: EventosExperto[E] | ((data: T) => EventosExperto[E]),
+): Promise<Resultado<T>> {
+  if (r.ok) await medirExperto(evento, typeof props === "function" ? (props as (d: T) => EventosExperto[E])(r.data) : props);
+  return r;
+}
+
 const RUTAS_CURSOS = ["/", "/cursos"];
 
 // ---- Academia -------------------------------------------------------------
@@ -44,7 +56,7 @@ export async function guardarAparienciaAction(input: academia.AparienciaInput): 
   return seguro(() => academia.actualizarApariencia(input), ["/"]);
 }
 export async function completarOnboardingAction(input: academia.MarcaInput): Promise<Resultado<TenantCreador>> {
-  return seguro(() => academia.completarOnboarding(input), ["/"]);
+  return medido(await seguro(() => academia.completarOnboarding(input), ["/"]), "onboarding_completado", {});
 }
 /** FormData con el campo "logo" (File). */
 export async function subirLogoAction(formData: FormData): Promise<Resultado<TenantCreador>> {
@@ -67,7 +79,7 @@ export async function elegirTemplateAction(template: ClaveTemplate): Promise<Res
 }
 export async function publicarPaginaAction(): Promise<Resultado<PaginaAcademia>> {
   // "/" revalida el sitio publico de la academia (mismo proyecto, ADR 002).
-  return seguro(() => pagina.publicarPagina(), [...RUTAS_PAGINA, "/"]);
+  return medido(await seguro(() => pagina.publicarPagina(), [...RUTAS_PAGINA, "/"]), "pagina_publicada", {});
 }
 export async function agregarTestimonioAction(input: { nombre: string; texto: string; autorizado: boolean }): Promise<Resultado<PaginaAcademia>> {
   return seguro(() => pagina.agregarTestimonio(input));
@@ -85,7 +97,7 @@ export async function quitarFotoPortadaAction(): Promise<Resultado<PaginaAcademi
   return seguro(() => pagina.quitarFotoPortada());
 }
 export async function solicitarDominioAction(dominio: string): Promise<Resultado<PaginaAcademia>> {
-  return seguro(() => pagina.solicitarDominio(dominio), RUTAS_PAGINA);
+  return medido(await seguro(() => pagina.solicitarDominio(dominio), RUTAS_PAGINA), "dominio_solicitado", {});
 }
 export async function cancelarSolicitudDominioAction(): Promise<Resultado<PaginaAcademia>> {
   return seguro(() => pagina.cancelarSolicitudDominio(), RUTAS_PAGINA);
@@ -93,10 +105,14 @@ export async function cancelarSolicitudDominioAction(): Promise<Resultado<Pagina
 
 // ---- Cursos ---------------------------------------------------------------
 export async function crearCursoAction(input: { titulo?: string; modo: ModoCreacionCurso }): Promise<Resultado<{ id: string }>> {
-  return seguro(() => cursos.crearCurso(input), RUTAS_CURSOS);
+  return medido(await seguro(() => cursos.crearCurso(input), RUTAS_CURSOS), "curso_creado", (d) => ({ curso_id: d.id, modo: input.modo }));
 }
 export async function guardarCampoCursoAction(cursoId: string, campo: CampoCurso, valor: unknown): Promise<Resultado> {
-  return seguro(() => cursos.updateCursoCampo(cursoId, campo, valor));
+  return medido(await seguro(() => cursos.updateCursoCampo(cursoId, campo, valor)), "editor_campo_guardado", {
+    curso_id: cursoId,
+    campo,
+    paso: cursos.pasoDeCampo(campo),
+  });
 }
 export async function guardarPasoAction(cursoId: string, paso: PasoEditor, datos: Partial<Record<CampoCurso, unknown>>): Promise<Resultado> {
   return seguro(() => cursos.updatePaso(cursoId, paso, datos));
@@ -119,7 +135,7 @@ export async function eliminarModuloAction(moduloId: string) {
   return seguro(() => estructura.eliminarModulo(moduloId));
 }
 export async function crearLeccionAction(moduloId: string, input: { titulo: string; tipo: TipoLeccion }) {
-  return seguro(() => estructura.crearLeccion(moduloId, input));
+  return medido(await seguro(() => estructura.crearLeccion(moduloId, input)), "leccion_creada", { modulo_id: moduloId, tipo: input.tipo });
 }
 export async function actualizarLeccionAction(leccionId: string, patch: estructura.LeccionPatch) {
   return seguro(() => estructura.actualizarLeccion(leccionId, patch));
@@ -133,25 +149,34 @@ export async function eliminarLeccionAction(leccionId: string) {
 
 // ---- Publicacion ----------------------------------------------------------
 export async function validarPublicacionAction(cursoId: string): Promise<Resultado<ResultadoValidacionPublicacion>> {
-  return seguro(() => publicacion.validarCursoParaPublicar(cursoId));
+  return medido(await seguro(() => publicacion.validarCursoParaPublicar(cursoId)), "publicacion_validada", (d) => ({
+    curso_id: cursoId,
+    puede_publicar: d.puedePublicar,
+    bloqueos: d.bloqueos.length,
+    pasos_con_bloqueos: [...new Set(d.bloqueos.map((b) => b.paso))],
+  }));
 }
 export async function publicarCursoAction(cursoId: string): Promise<Resultado<{ url: string; slug: string }>> {
-  return seguro(() => publicacion.publicarCurso(cursoId), RUTAS_CURSOS);
+  return medido(await seguro(() => publicacion.publicarCurso(cursoId), RUTAS_CURSOS), "curso_publicado", { curso_id: cursoId });
 }
 export async function despublicarCursoAction(cursoId: string): Promise<Resultado> {
-  return seguro(() => publicacion.despublicarCurso(cursoId), RUTAS_CURSOS);
+  return medido(await seguro(() => publicacion.despublicarCurso(cursoId), RUTAS_CURSOS), "curso_despublicado", { curso_id: cursoId });
 }
 
 // ---- Estudiantes ----------------------------------------------------------
 export async function registrarEstudiantesAction(cursoId: string, texto: string): Promise<Resultado<estudiantes.ResumenRegistro>> {
-  return seguro(() => estudiantes.registrarEstudiantes(cursoId, texto), ["/", "/estudiantes", "/cursos"]);
+  return medido(await seguro(() => estudiantes.registrarEstudiantes(cursoId, texto), ["/", "/estudiantes", "/cursos"]), "estudiantes_registrados", (d) => ({
+    curso_id: cursoId,
+    agregados: d.agregados.length,
+    invalidos: d.invalidos.length,
+  }));
 }
 export async function quitarEstudianteAction(invitacionId: string): Promise<Resultado> {
   return seguro(() => estudiantes.quitarEstudiante(invitacionId), ["/estudiantes"]);
 }
 export async function activarInscripcionAction(inscripcionId: string, medio: string, confirmaPago: boolean): Promise<Resultado> {
-  return seguro(() => inscripciones.activarInscripcion(inscripcionId, medio, confirmaPago), ["/", "/estudiantes"]);
+  return medido(await seguro(() => inscripciones.activarInscripcion(inscripcionId, medio, confirmaPago), ["/", "/estudiantes"]), "inscripcion_resuelta", { resultado: "activada" });
 }
 export async function rechazarInscripcionAction(inscripcionId: string): Promise<Resultado> {
-  return seguro(() => inscripciones.rechazarInscripcion(inscripcionId), ["/", "/estudiantes"]);
+  return medido(await seguro(() => inscripciones.rechazarInscripcion(inscripcionId), ["/", "/estudiantes"]), "inscripcion_resuelta", { resultado: "rechazada" });
 }
