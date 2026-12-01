@@ -43,3 +43,30 @@ export interface EventosServidor {
 }
 
 export type NombreEventoServidor = keyof EventosServidor;
+
+/**
+ * Eventos de servidor de los Avantians (expertos: creadores ya aceptados), ADR 049. Van al
+ * proyecto «Avantia Expertos», separado del de alumnos. Solo ids y conteos: nunca títulos,
+ * textos, correos ni prompts del experto.
+ */
+export interface EventosExperto {
+  academia_creada: Record<string, never>;
+  onboarding_completado: Record<string, never>;
+  curso_creado: { curso_id: string; modo: string };
+  /** Autoguardado de un campo del editor (título, precio…); nunca su valor. */
+  editor_campo_guardado: { curso_id: string; campo: string; paso: string | null };
+  ia_curso_generado: { ok: boolean };
+  ia_estructura_aplicada: { curso_id: string };
+  leccion_creada: { modulo_id: string; tipo: string };
+  publicacion_validada: { curso_id: string; puede_publicar: boolean; bloqueos: number; pasos_con_bloqueos: string[] };
+  curso_publicado: { curso_id: string };
+  curso_despublicado: { curso_id: string };
+  pagina_publicada: Record<string, never>;
+  dominio_solicitado: Record<string, never>;
+  estudiantes_registrados: { curso_id: string; agregados: number; invalidos: number };
+  inscripcion_resuelta: { resultado: "activada" | "rechazada" };
+  revision_guardada: { publicada: boolean };
+  clase_guardada: { curso_id: string; nueva: boolean };
+}
+
+export type NombreEventoExperto = keyof EventosExperto;

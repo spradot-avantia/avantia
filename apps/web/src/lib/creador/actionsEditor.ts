@@ -3,6 +3,7 @@
 // Server Actions propias del editor de curso (complementan actions.ts, que no
 // se toca). Ninguna recibe tenant_id: sale de la sesion (tenantActual.ts).
 import * as archivos from "./archivos";
+import { medirExperto } from "../analitica/experto";
 import { getCurso } from "./cursos";
 import { actualizarModulo, crearLeccion, crearModulo, type ModuloPatch } from "./estructura";
 import * as materiales from "./materiales";
@@ -33,7 +34,7 @@ export async function obtenerCursoAction(cursoId: string): Promise<Resultado<Cur
 
 /** Agrega los 3 modulos de la estructura sugerida a un curso sin modulos. */
 export async function aplicarEstructuraSugeridaAction(cursoId: string): Promise<Resultado<CursoCompleto>> {
-  return seguro(async () => {
+  const r = await seguro(async () => {
     const actual = await getCurso(cursoId);
     if (!actual) return { ok: false, error: "Curso no encontrado." };
     if (actual.modulos.length === 0) {
@@ -45,6 +46,8 @@ export async function aplicarEstructuraSugeridaAction(cursoId: string): Promise<
     const c = await getCurso(cursoId);
     return c ? { ok: true, data: c } : { ok: false, error: "Curso no encontrado." };
   });
+  if (r.ok) await medirExperto("ia_estructura_aplicada", { curso_id: cursoId });
+  return r;
 }
 
 /**

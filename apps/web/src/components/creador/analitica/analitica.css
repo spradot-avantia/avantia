@@ -39,3 +39,6 @@
 }
 .an-mod[open] > summary .an-fila__t::after { transform: rotate(-135deg); vertical-align: -1px; }
 .an-mod > .an-lista { padding: 0 0 var(--av-space-3) var(--av-space-4); }
+/* Enlace «Ver en PostHog» de /admin/analitica (historial del experto). */
+.an-historial { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; white-space: nowrap; color: var(--av-blue-700); font-weight: var(--av-fw-medium); text-decoration: underline; text-underline-offset: 2px; }
+.an-historial:focus-visible { outline: 2px solid var(--av-blue-400); outline-offset: 2px; border-radius: 4px; }

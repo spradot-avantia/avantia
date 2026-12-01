@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { generarCursoDesdeMaterial } from "../../../../lib/ai/generarCurso";
+import { medirExperto } from "../../../../lib/analitica/experto";
 import { getCreadorContext } from "../../../../lib/creador/tenantActual";
 
 export async function POST(request: Request) {
@@ -29,8 +30,10 @@ export async function POST(request: Request) {
       tenantId: ctx.tenant.id,
       materialCrudo,
     });
+    await medirExperto("ia_curso_generado", { ok: true });
     return NextResponse.json(curso);
   } catch {
+    await medirExperto("ia_curso_generado", { ok: false });
     return NextResponse.json(
       { error: "No se pudo generar el curso" },
       { status: 500 }
