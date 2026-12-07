@@ -4,6 +4,7 @@
 // dentro de la RPC); jamas el cliente admin. El tenant_id nunca viene del
 // cliente: lo genera la base y la membresia se ata a auth.uid().
 import { revalidatePath } from "next/cache";
+import { medirExperto } from "../analitica/experto";
 import { z } from "zod";
 import { createSupabaseServerClient } from "../supabase/server";
 import { derivarSubdominio, errorSubdominio, mapearErrorAlta, normalizarSubdominio } from "./alta";
@@ -50,6 +51,7 @@ export async function crearAcademiaAction(input: {
     }
     const creado = (data as { subdomain?: string } | null)?.subdomain ?? sub;
     revalidatePath("/", "layout");
+    await medirExperto("academia_creada", {});
     return { ok: true, data: { subdomain: creado } };
   } catch (e) {
     console.error("[alta] acción falló", e);

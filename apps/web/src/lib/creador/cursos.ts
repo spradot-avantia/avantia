@@ -264,6 +264,12 @@ const CAMPOS_POR_PASO: Partial<Record<PasoEditor, CampoCurso[]>> = {
   acceso: ["acceso", "precio"],
 };
 
+/** Paso del editor al que pertenece un campo (para analítica, ADR 049); null si no es de un paso. */
+export function pasoDeCampo(campo: CampoCurso): PasoEditor | null {
+  for (const [paso, campos] of Object.entries(CAMPOS_POR_PASO)) if (campos?.includes(campo)) return paso as PasoEditor;
+  return null;
+}
+
 /** Guarda varios campos de un paso, uno por uno; devuelve errores por campo. */
 export async function updatePaso(cursoId: string, paso: PasoEditor, datos: Partial<Record<CampoCurso, unknown>>): Promise<Resultado> {
   const permitidos = CAMPOS_POR_PASO[paso] ?? [];

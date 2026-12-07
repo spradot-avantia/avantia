@@ -21,6 +21,8 @@ export interface ResumenAcademia {
   nombre: string;
   subdomain: string;
   dueno: string;
+  /** user_id del dueño; solo para armar el enlace a su historial en PostHog. */
+  duenoId?: string;
   creadaAt: string;
   onboardingAt: string | null;
   dominioPropio: boolean;

@@ -3,6 +3,7 @@ import { EmptyState } from "../../../../components/creador";
 import "../../../../components/creador/analitica/analitica.css";
 import { cargarAnaliticaCreadores } from "../../../../lib/admin/analiticaCreadores";
 import { diasDesde, estancada, etapaDe, ETAPAS } from "../../../../lib/admin/embudoReglas";
+import { urlHistorialExperto } from "../../../../lib/admin/historialExperto";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,7 @@ export default async function AdminAnaliticaPage({ searchParams }: { searchParam
                 <th>Alumnos</th>
                 <th>Activos 30 d</th>
                 <th>Alta</th>
+                <th>Historial</th>
               </tr>
             </thead>
             <tbody>
@@ -101,6 +103,18 @@ export default async function AdminAnaliticaPage({ searchParams }: { searchParam
                   <td>{a.alumnos}</td>
                   <td>{a.alumnosActivos30}</td>
                   <td>{fecha.format(new Date(a.creadaAt))}</td>
+                  <td>
+                    {(() => {
+                      const url = urlHistorialExperto(a.duenoId);
+                      return url ? (
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="an-historial" aria-label={`Ver en PostHog el historial de ${a.nombre} (se abre en otra pestaña)`}>
+                          Ver en PostHog <span aria-hidden="true">↗</span>
+                        </a>
+                      ) : (
+                        <span title="Falta configurar POSTHOG_PROYECTO_EXPERTOS o la academia no tiene dueño">—</span>
+                      );
+                    })()}
+                  </td>
                 </tr>
               ))}
             </tbody>
