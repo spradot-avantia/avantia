@@ -1,7 +1,7 @@
 # ADR 050 — Migración a Next.js 16 y React 19
 
 - **Fecha:** 2026-12-15
-- **Estado:** Propuesta
+- **Estado:** Aceptada (2026-12-15)
 
 ## Contexto
 
