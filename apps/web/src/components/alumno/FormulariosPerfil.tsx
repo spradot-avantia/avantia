@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { actualizarNombreAction, cambiarContrasenaAction, solicitarCambioCorreoAction } from "../../lib/alumno/actions";
 import type { EstadoForm } from "../../lib/alumno/cuentas";
 import { aria, Campo, Enviar, Resultado } from "./Formularios";
@@ -9,7 +9,7 @@ import "./alumno.css";
 const VACIO: EstadoForm = {};
 
 export function FormNombre({ nombre }: { nombre: string }) {
-  const [estado, accion] = useFormState(actualizarNombreAction, VACIO);
+  const [estado, accion] = useActionState(actualizarNombreAction, VACIO);
   const c = estado.campos ?? {};
   return (
     <form action={accion} className="al-form" noValidate>
@@ -20,7 +20,7 @@ export function FormNombre({ nombre }: { nombre: string }) {
         </p>
       )}
       <Campo id="nombre" label="Nombre y apellido" error={c.nombre}>
-        <input id="nombre" name="nombre" className="al-input" autoComplete="name" defaultValue={nombre} required {...aria("nombre", c.nombre)} />
+        <input id="nombre" name="nombre" className="al-input" autoComplete="name" defaultValue={estado.valores?.nombre ?? nombre} required {...aria("nombre", c.nombre)} />
       </Campo>
       <Enviar bloque={false}>Guardar nombre</Enviar>
     </form>
@@ -28,7 +28,7 @@ export function FormNombre({ nombre }: { nombre: string }) {
 }
 
 export function FormContrasena() {
-  const [estado, accion] = useFormState(cambiarContrasenaAction, VACIO);
+  const [estado, accion] = useActionState(cambiarContrasenaAction, VACIO);
   const c = estado.campos ?? {};
   // Al guardar, el formulario se vacía (key distinta) para no dejar contraseñas a la vista.
   return (
@@ -54,7 +54,7 @@ export function FormContrasena() {
 }
 
 export function FormCorreo({ correo }: { correo: string }) {
-  const [estado, accion] = useFormState(solicitarCambioCorreoAction, VACIO);
+  const [estado, accion] = useActionState(solicitarCambioCorreoAction, VACIO);
   const c = estado.campos ?? {};
   if (estado.ok) {
     return (
@@ -71,7 +71,7 @@ export function FormCorreo({ correo }: { correo: string }) {
         Tu correo actual es <strong>{correo}</strong>. Te enviaremos un enlace al correo nuevo y el cambio se hace al confirmarlo.
       </p>
       <Campo id="email" label="Correo nuevo" error={c.email}>
-        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="al-input" required {...aria("email", c.email)} />
+        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="al-input" defaultValue={estado.valores?.email} required {...aria("email", c.email)} />
       </Campo>
       <Campo id="password-correo" label="Tu contraseña actual" error={c.password} ayuda="La pedimos para confirmar que eres tú.">
         <input id="password-correo" name="password" type="password" autoComplete="current-password" className="al-input" required {...aria("password-correo", c.password, true)} />

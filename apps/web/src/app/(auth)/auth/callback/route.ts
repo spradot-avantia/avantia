@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   // El usuario canceló en Google o Supabase devolvió un error.
   if (searchParams.get("error") || !code) return destino("/login?error=google");
 
-  const { error } = await createSupabaseServerClient().auth.exchangeCodeForSession(code);
+  const { error } = await (await createSupabaseServerClient()).auth.exchangeCodeForSession(code);
   if (error) {
     console.error("[auth] exchangeCodeForSession", error.code ?? error.message);
     return destino("/login?error=google");
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 
   // Acceso por invitación (ADR 014/015). Google crea la cuenta al ingresar: sin postulación
   // aceptada (ni ser staff) se cierra la sesión, y si la cuenta es nueva (menos de 10 min) se borra.
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: auth } = await supabase.auth.getUser();
   const u = auth.user;
   if (u && !(await puedeRegistrarse(u.email))) {

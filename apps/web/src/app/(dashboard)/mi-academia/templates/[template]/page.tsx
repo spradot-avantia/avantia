@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Template de la página" };
 
 // "Ver template original": el template con su contenido de ejemplo y la marca y cursos de la academia.
-export default async function VerTemplatePage({ params }: { params: { template: string } }) {
+export default async function VerTemplatePage(props: { params: Promise<{ template: string }> }) {
+  const params = await props.params;
   if (!esClaveTemplate(params.template)) notFound();
   const carga = await cargarPaginaCreador();
   if (carga.estado === "sin_academia") return <SinAcademia />;

@@ -9,7 +9,8 @@ import { calcularXp, nivelDe } from "../../../../../../../lib/alumno/xp";
 export const metadata: Metadata = { title: "Curso completado" };
 export const dynamic = "force-dynamic";
 
-export default async function CompletadoPage({ params }: { params: { cursoId: string } }) {
+export default async function CompletadoPage(props: { params: Promise<{ cursoId: string }> }) {
+  const params = await props.params;
   const { curso, completadas } = await exigirCursoActivo(params.cursoId, `/aprender/${params.cursoId}/completado`);
   const d = calcularXp(curso, completadas);
   // Solo se llega aquí con el curso terminado.

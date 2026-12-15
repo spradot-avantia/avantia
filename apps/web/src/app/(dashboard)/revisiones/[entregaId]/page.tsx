@@ -15,7 +15,8 @@ export const metadata = { title: "Revisar entrega" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function RevisarEntregaPage({ params }: { params: { entregaId: string } }) {
+export default async function RevisarEntregaPage(props: { params: Promise<{ entregaId: string }> }) {
+  const params = await props.params;
   if (!UUID.test(params.entregaId)) notFound();
   let d: DetalleRevision | null;
   try {

@@ -33,7 +33,8 @@ function accionesPara(estado: Estado) {
 // Postulaciones al programa fundador (ADR 011/014). Tabla de plataforma sin
 // tenant: el layout de /admin ya restringe a staff, por eso se lee con service role.
 // El enlace del postulante se muestra como texto porque viene sin validar.
-export default async function AdminPostulacionesPage({ searchParams }: { searchParams: { estado?: string; aviso?: string } }) {
+export default async function AdminPostulacionesPage(props: { searchParams: Promise<{ estado?: string; aviso?: string }> }) {
+  const searchParams = await props.searchParams;
   const filtro = ESTADOS.find((e) => e.value === searchParams.estado)?.value;
   const aviso = avisoPostulacion(searchParams.aviso);
 

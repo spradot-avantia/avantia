@@ -12,7 +12,8 @@ import { clasesIdentidad } from "../../../../lib/tenant/identidad";
 import { resolveTenantByHostname } from "../../../../lib/tenant/resolve";
 import { notFound } from "next/navigation";
 
-export async function generateMetadata({ params }: { params: { domain: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ domain: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const tenant = await resolveTenantByHostname(params.domain);
   return tenant ? { title: { default: tenant.nombre, template: `%s · ${tenant.nombre}` } } : {};
 }
@@ -20,7 +21,13 @@ export async function generateMetadata({ params }: { params: { domain: string } 
 // Marco de las pantallas del alumno (cuenta, cursos, lecciones, progreso, legales).
 // El inicio de la academia (/) NO pasa por aquí: lo dibuja el template elegido por
 // el creador (ADR 021). Marca: solo la de la academia, nunca Avantia.
-export default async function AlumnoLayout({ children, params }: { children: ReactNode; params: { domain: string } }) {
+export default async function AlumnoLayout(props: { children: ReactNode; params: Promise<{ domain: string }> }) {
+  const params = await props.params;
+
+  const {
+    children
+  } = props;
+
   const tenant = await resolveTenantByHostname(params.domain);
   if (!tenant) notFound();
   const alumno = await getAlumnoActual();

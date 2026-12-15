@@ -15,7 +15,8 @@ import { formatearPrecio } from "../../../../../../lib/sitio/tipos";
 export const dynamic = "force-dynamic";
 
 /** Título y descripción propios de la ficha (SEO y pestaña del navegador): el curso, no solo la academia. */
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const tenant = await getTenantPublico();
   if (!tenant) return {};
   const curso = await cargarCurso(tenant.id, { slug: params.slug });
@@ -29,7 +30,11 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 type Busqueda = { error?: string; origen?: string; utm_source?: string; utm_campaign?: string; utm_medium?: string };
 
-export default async function CursoPage({ params, searchParams }: { params: { domain: string; slug: string }; searchParams: Busqueda }) {
+export default async function CursoPage(
+  props: { params: Promise<{ domain: string; slug: string }>; searchParams: Promise<Busqueda> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const tenant = await getTenantPublico();
   if (!tenant) notFound();
 

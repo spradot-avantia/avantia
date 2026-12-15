@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SIN_CACHE = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
 
-export async function GET(_req: Request, { params }: { params: { entregaId: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ entregaId: string }> }) {
+  const params = await props.params;
   if (!UUID.test(params.entregaId)) return new NextResponse("Entrega no encontrada.", { status: 404, headers: SIN_CACHE });
   let url: string | null = null;
   try {

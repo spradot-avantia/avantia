@@ -16,7 +16,11 @@ function noEncontrado() {
   return new NextResponse("Archivo no encontrado.", { status: 404, headers: SIN_CACHE });
 }
 
-export async function GET(_req: Request, { params }: { params: { cursoId: string; leccionId: string } }) {
+export async function GET(
+  _req: Request,
+  props: { params: Promise<{ cursoId: string; leccionId: string }> }
+) {
+  const params = await props.params;
   if (!UUID.test(params.cursoId) || !UUID.test(params.leccionId)) return noEncontrado();
 
   // Sesión + inscripción activa: redirige a ingresar / mis-cursos o responde 404 si el curso no es de este sitio.

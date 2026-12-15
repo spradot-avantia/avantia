@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   restablecerContrasenaAction,
   signInAction,
@@ -117,7 +117,7 @@ function CampoContrasena({
 }
 
 export function FormLogin({ next, aviso }: { next: string; aviso?: { tono: "info" | "danger" | "success"; texto: string } | null }) {
-  const [estado, accion] = useFormState(signInAction, ESTADO_INICIAL);
+  const [estado, accion] = useActionState(signInAction, ESTADO_INICIAL);
   return (
     <form action={accion} className="au-form" noValidate>
       {aviso && <Callout tono={aviso.tono}>{aviso.texto}</Callout>}
@@ -136,7 +136,7 @@ export function FormLogin({ next, aviso }: { next: string; aviso?: { tono: "info
 }
 
 export function FormSignup({ next = "/inicio" }: { next?: string }) {
-  const [estado, accion] = useFormState(signUpAction, ESTADO_INICIAL);
+  const [estado, accion] = useActionState(signUpAction, ESTADO_INICIAL);
   const [pw, setPw] = useState("");
   if (estado.ok) {
     return (
@@ -182,7 +182,7 @@ export function FormSignup({ next = "/inicio" }: { next?: string }) {
 }
 
 export function FormOlvide({ aviso }: { aviso?: string | null }) {
-  const [estado, accion] = useFormState(solicitarRecuperacionAction, ESTADO_INICIAL);
+  const [estado, accion] = useActionState(solicitarRecuperacionAction, ESTADO_INICIAL);
   return (
     <form action={accion} className="au-form" noValidate>
       {aviso && <Callout tono="danger">{aviso}</Callout>}
@@ -199,7 +199,7 @@ export function FormOlvide({ aviso }: { aviso?: string | null }) {
 }
 
 export function FormRestablecer() {
-  const [estado, accion] = useFormState(restablecerContrasenaAction, ESTADO_INICIAL);
+  const [estado, accion] = useActionState(restablecerContrasenaAction, ESTADO_INICIAL);
   const [pw, setPw] = useState("");
   return (
     <form action={accion} className="au-form" noValidate>

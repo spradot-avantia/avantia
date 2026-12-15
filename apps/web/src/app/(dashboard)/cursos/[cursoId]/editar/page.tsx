@@ -13,13 +13,14 @@ function pasoDe(v: string | string[] | undefined): PasoEditor {
   return PASOS_EDITOR.find((p) => p.id === x)?.id ?? "esencial";
 }
 
-export default async function EditarCursoPage({
-  params,
-  searchParams,
-}: {
-  params: { cursoId: string };
-  searchParams: { paso?: string | string[] };
-}) {
+export default async function EditarCursoPage(
+  props: {
+    params: Promise<{ cursoId: string }>;
+    searchParams: Promise<{ paso?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const carga = await cargarCursoParaEditor(params.cursoId);
 
   if (carga.estado === "no_encontrado") notFound();

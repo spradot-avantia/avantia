@@ -19,7 +19,8 @@ type Busqueda = { payment_id?: string; collection_id?: string; external_referenc
  * query: consulta el pago a Mercado Pago y acredita (idempotente, igual que el webhook).
  * Solo muestra el resultado si el pago es de esta academia y de este alumno.
  */
-export default async function RetornoPagoPage({ searchParams }: { searchParams: Busqueda }) {
+export default async function RetornoPagoPage(props: { searchParams: Promise<Busqueda> }) {
+  const searchParams = await props.searchParams;
   // Sin pasarela (producción hoy: el pago se coordina por fuera) esta página no existe.
   if (!pagosHabilitados()) notFound();
   const tenant = await getTenantPublico();
