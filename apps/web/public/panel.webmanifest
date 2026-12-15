@@ -1,0 +1,16 @@
+{
+  "name": "Avantia · Mi academia",
+  "short_name": "Mi academia",
+  "description": "Panel del creador: estudiantes, cursos y avisos de tu academia.",
+  "lang": "es-CL",
+  "id": "/inicio",
+  "start_url": "/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#0a1029",
+  "icons": [
+    { "src": "/icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/avantia-logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

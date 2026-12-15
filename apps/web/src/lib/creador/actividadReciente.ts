@@ -1,7 +1,7 @@
 // Actividad reciente de los alumnos para el Inicio del creador.
 // Cliente con RLS del creador (nunca service role) + filtro explícito por tenant en cada query.
 import { armarActividad, temasConDificultad, type ItemActividad, type TemaDificil, type Titulos } from "./actividadReglas";
-import { requireCreadorContext } from "./tenantActual";
+import { requireCreadorContext, type ContextoDatos } from "./tenantActual";
 
 const TIPOS = ["leccion_completada", "curso_completado", "inscripcion_activada", "pago_registrado", "intento_quiz"];
 /** Eventos crudos a leer: los quiz llegan uno por respuesta y se agrupan después. */
@@ -102,8 +102,8 @@ export interface TemaDificilConTitulo extends TemaDificil {
 }
 
 /** Los módulos donde más se equivocan al primer intento (todas las preguntas del tenant, las más recientes). */
-export async function cargarTemasDificiles(): Promise<TemaDificilConTitulo[]> {
-  const { tenant, db } = await requireCreadorContext();
+export async function cargarTemasDificiles(ctx?: ContextoDatos): Promise<TemaDificilConTitulo[]> {
+  const { tenant, db } = ctx ?? (await requireCreadorContext());
   const T = tenant.id;
   const { data } = await db
     .from("quiz_respuestas")

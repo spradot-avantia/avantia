@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -10,6 +11,13 @@ import { tieneAcceso } from "../../lib/postulacion/acceso";
 import { esStaff } from "../../lib/staff";
 
 export const dynamic = "force-dynamic";
+
+// Panel instalable en el celular para recibir los avisos push (ADR 049). Solo el panel: el sitio
+// de cada academia no enlaza este manifest (nunca marca Avantia dentro de una academia).
+export const metadata: Metadata = {
+  manifest: "/panel.webmanifest",
+  appleWebApp: { capable: true, title: "Mi academia", statusBarStyle: "default" },
+};
 
 export default async function DashboardLayout({
   children,

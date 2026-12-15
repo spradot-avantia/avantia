@@ -9,7 +9,7 @@ import {
   utcALocal,
   type EntradaTarea,
 } from "../tareas/reglas";
-import { requireCreadorContext } from "./tenantActual";
+import { requireCreadorContext, type ContextoDatos } from "./tenantActual";
 import type { Resultado } from "./types";
 
 const BUCKET = "entregas";
@@ -113,8 +113,8 @@ export interface FilaRevision {
 }
 
 /** Última entrega de cada alumno en cada tarea, con el estado de su revisión. */
-export async function listarRevisiones(): Promise<FilaRevision[]> {
-  const { tenant, db } = await requireCreadorContext();
+export async function listarRevisiones(ctx?: ContextoDatos): Promise<FilaRevision[]> {
+  const { tenant, db } = ctx ?? (await requireCreadorContext());
   const { data: ents } = await db
     .from("entregas")
     .select("id, tarea_id, alumno_id, numero, enviada_at")

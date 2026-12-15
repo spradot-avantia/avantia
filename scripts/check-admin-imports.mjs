@@ -29,6 +29,8 @@
 //   - lib/admin/analiticaCreadores.ts  analitica de /admin (ADR 043): verifica esStaff() antes de leer; cruza academias por diseno
 //   - lib/pagos/acreditar.ts           acreditacion de pagos (ADR 046): el webhook no tiene sesion; el tenant sale del pago
 //     consultado a Mercado Pago con nuestro token (no del request) y cada query filtra por tenant_id
+//   - lib/notificaciones/resumenDiario.ts  resumen diario al creador (ADR 049): lo llama solo el cron con CRON_SECRET, sin
+//     sesion; recorre las academias de RESUMEN_DIARIO_ACADEMIAS y cada query filtra por tenant_id (cargadores del Inicio con ctx)
 // Prohibido: Server Actions de alta/auth (lib/creador/actionsAlta.ts, lib/auth/**)
 // y cualquier archivo "use client".
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -64,6 +66,7 @@ const LISTA_BLANCA = new Set([
   "app/api/alumno/tiempo-leccion/route.ts",
   "lib/admin/analiticaCreadores.ts",
   "lib/pagos/acreditar.ts",
+  "lib/notificaciones/resumenDiario.ts",
   "lib/supabase/admin.ts",
 ]);
 const PATRON = /(?:from\s*|import\s*\(\s*|require\s*\(\s*|import\s+)["'][^"']*supabase\/admin(?:\.[tj]sx?)?["']/;

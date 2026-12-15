@@ -5,7 +5,7 @@ import { calcularXp, porcentaje } from "../alumno/xp";
 import { claveAlumnoCurso, resumenQuizPorAlumno, type ResumenQuizAlumno } from "./dominioAlumnos";
 import { MEDIOS_PAGO } from "./mediosPago";
 import { avanceSinDominio, ritmoPorModulo, type AvanceSinDominio, type ModuloRitmo, type RespuestaRitmo } from "./ritmoReglas";
-import { requireCreadorContext } from "./tenantActual";
+import { requireCreadorContext, type ContextoDatos } from "./tenantActual";
 import { todasLasFilas } from "./todasLasFilas";
 import type { Resultado } from "./types";
 
@@ -41,10 +41,13 @@ export interface FilaInscripcion {
 
 const DIAS_SIN_ACTIVIDAD = 7;
 
-/** `conQuiz: false` omite el XP y el dominio del quiz (p. ej. el Inicio, que solo usa el avance). */
-export async function listarInscripciones(opciones: { conQuiz?: boolean } = {}): Promise<FilaInscripcion[]> {
+/**
+ * `conQuiz: false` omite el XP y el dominio del quiz (p. ej. el Inicio, que solo usa el avance).
+ * `ctx` solo para el resumen diario (ADR 049), que no tiene sesión; sin él, el de la sesión.
+ */
+export async function listarInscripciones(opciones: { conQuiz?: boolean } = {}, ctx?: ContextoDatos): Promise<FilaInscripcion[]> {
   const conQuiz = opciones.conQuiz ?? true;
-  const { tenant, db } = await requireCreadorContext();
+  const { tenant, db } = ctx ?? (await requireCreadorContext());
   const { data: insc } = await db
     .from("inscripciones")
     .select("id, alumno_id, curso_id, estado, origen, campana, created_at")
