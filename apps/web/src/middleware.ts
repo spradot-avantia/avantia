@@ -35,6 +35,10 @@ const PLATFORM_HOSTS =(process.env.PLATFORM_HOSTS ?? "")
 export async function middleware(request: NextRequest) {
   const hostname = request.headers.get("host")?.split(":")[0] ?? "";
 
+  // Next 16 pide sin Host las imágenes de /public que optimiza (next/image): un archivo
+  // estático pasa tal cual en vez de reescribirse como si fuera una academia (ADR 050).
+  if (!hostname && /\.[a-z0-9]+$/i.test(request.nextUrl.pathname)) return NextResponse.next();
+
   const kind = classifyHost(hostname, {
     panelHost: PANEL_HOST_SUFFIX,
     marketingHosts: MARKETING_HOSTS,

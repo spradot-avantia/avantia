@@ -33,6 +33,8 @@ export interface EstadoForm {
   correo?: string;
   /** Ruta a la que el navegador debe ir (navegación completa; ver actions.ts). */
   irA?: string;
+  /** Lo que escribió el alumno (nunca contraseñas): React 19 vacía el formulario al enviarlo. */
+  valores?: Record<string, string>;
 }
 
 // Solo para pruebas E2E (muchos registros/ingresos desde una IP): ALUMNO_LIMITE_FACTOR=50 multiplica los límites.
@@ -86,7 +88,7 @@ async function enviarConfirmacion(tenant: Tenant, alumno: { id: string; nombre: 
     titulo: "Confirma tu correo",
     parrafos: [`Hola, ${alumno.nombre.split(" ")[0]}. Para entrar a ${tenant.nombre}, confirma que este correo es tuyo.`],
     boton: "Confirmar mi correo",
-    url: `${origenPublico()}/confirmar?token=${encodeURIComponent(token)}`,
+    url: `${await origenPublico()}/confirmar?token=${encodeURIComponent(token)}`,
     nota: `El enlace vence en ${HORAS_CONFIRMAR} horas. Si no creaste esta cuenta, puedes ignorar este mensaje.`,
   });
 }
@@ -107,7 +109,7 @@ export async function registrarAlumno(entrada: EntradaRegistro): Promise<EstadoF
   if (!parsed.success) return { ok: false, campos: erroresPorCampo(parsed.error), error: "Revisa los campos marcados." };
   const { nombre, email, password } = parsed.data;
 
-  if (!limiteRegistro.permitir(`${tenant.id}:${claveCliente()}`) || !limiteCorreos.permitir(`reg:${tenant.id}:${email}`)) {
+  if (!limiteRegistro.permitir(`${tenant.id}:${await claveCliente()}`) || !limiteCorreos.permitir(`reg:${tenant.id}:${email}`)) {
     return { ok: false, error: MSG_LIMITE };
   }
 
@@ -224,7 +226,7 @@ export async function ingresarAlumno(entrada: { email: string; password: string 
   const parsed = ingresoSchema.safeParse(entrada);
   if (!parsed.success) return { ok: false, campos: erroresPorCampo(parsed.error), error: "Revisa los campos marcados." };
   const { email, password } = parsed.data;
-  if (!limiteIngreso.permitir(`${tenant.id}:${claveCliente()}`) || !limiteIngreso.permitir(`${tenant.id}:${email}`)) {
+  if (!limiteIngreso.permitir(`${tenant.id}:${await claveCliente()}`) || !limiteIngreso.permitir(`${tenant.id}:${email}`)) {
     return { ok: false, error: MSG_LIMITE };
   }
   try {
@@ -268,7 +270,7 @@ export async function pedirRecuperacion(emailCrudo: string): Promise<EstadoForm>
     ok: true,
     mensaje: "Si el correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa tu bandeja y la carpeta de spam.",
   };
-  if (!limiteCorreos.permitir(`rec:${tenant.id}:${email}`) || !limiteCorreos.permitir(`rec-ip:${tenant.id}:${claveCliente()}`)) {
+  if (!limiteCorreos.permitir(`rec:${tenant.id}:${email}`) || !limiteCorreos.permitir(`rec-ip:${tenant.id}:${await claveCliente()}`)) {
     return { ok: false, error: MSG_LIMITE };
   }
   try {
@@ -287,7 +289,7 @@ export async function pedirRecuperacion(emailCrudo: string): Promise<EstadoForm>
         titulo: "Crea una contraseña nueva",
         parrafos: [`Hola, ${a.nombre.split(" ")[0]}. Pediste restablecer tu contraseña de ${tenant.nombre}.`],
         boton: "Crear contraseña nueva",
-        url: `${origenPublico()}/restablecer?token=${encodeURIComponent(token)}`,
+        url: `${await origenPublico()}/restablecer?token=${encodeURIComponent(token)}`,
         nota: `El enlace vence en ${HORAS_RECUPERAR} horas. Si no fuiste tú, ignora este mensaje: tu contraseña no cambia.`,
       });
     }

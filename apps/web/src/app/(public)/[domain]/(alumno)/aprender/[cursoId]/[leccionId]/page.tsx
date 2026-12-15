@@ -35,13 +35,14 @@ function fechaCorta(f: string) {
   return new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));
 }
 
-export default async function LeccionPage({
-  params,
-  searchParams,
-}: {
-  params: { cursoId: string; leccionId: string };
-  searchParams: { error?: string; ganaste?: string };
-}) {
+export default async function LeccionPage(
+  props: {
+    params: Promise<{ cursoId: string; leccionId: string }>;
+    searchParams: Promise<{ error?: string; ganaste?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const { tenant, alumno, curso, completadas } = await exigirCursoActivo(params.cursoId, `/aprender/${params.cursoId}/${params.leccionId}`);
   const orden = leccionesEnOrden(curso);
   const idx = orden.findIndex((l) => l.id === params.leccionId);

@@ -153,7 +153,7 @@ export async function solicitarCambioCorreo(entrada: { email: string; password: 
           `Hola, ${alumno.nombre.split(" ")[0]}. Pediste usar este correo para ingresar a ${tenant.nombre}. Confírmalo para completar el cambio.`,
         ],
         boton: "Confirmar mi nuevo correo",
-        url: `${origenPublico()}/confirmar-correo?token=${encodeURIComponent(token)}`,
+        url: `${await origenPublico()}/confirmar-correo?token=${encodeURIComponent(token)}`,
         nota: `El enlace vence en ${HORAS_CAMBIO_CORREO} horas. Si no fuiste tú, ignora este mensaje: no cambiará nada.`,
       });
     }
@@ -219,7 +219,7 @@ export async function confirmarCambioCorreo(tokenCrudo: string): Promise<EstadoF
         "Si no fuiste tú, restablece tu contraseña cuanto antes y escribe a tu academia.",
       ],
       boton: "Recuperar mi cuenta",
-      url: `${origenPublico()}/recuperar`,
+      url: `${await origenPublico()}/recuperar`,
       nota: "Recibes este aviso porque este era el correo de la cuenta.",
     }).catch(() => false);
     return { ok: true };

@@ -31,8 +31,8 @@ function destinatariosAviso(): string[] {
     .filter(Boolean);
 }
 
-function ipCliente(): string {
-  const h = headers();
+async function ipCliente(): Promise<string> {
+  const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "desconocida";
 }
 
@@ -51,7 +51,7 @@ export async function enviarPostulacionAction(_prev: EstadoPostulacion, fd: Form
   const { nombre, email } = parsed.data;
   const descripcion = armarDescripcion(parsed.data.ensena, parsed.data.publico);
 
-  if (!limitePorIp.permitir(ipCliente()) || !limitePorCorreo.permitir(email)) return { mensaje: MSG_LIMITE, valores };
+  if (!limitePorIp.permitir(await ipCliente()) || !limitePorCorreo.permitir(email)) return { mensaje: MSG_LIMITE, valores };
 
   const { data: existente, error: errLectura } = await supabaseAdmin
     .from("postulaciones")

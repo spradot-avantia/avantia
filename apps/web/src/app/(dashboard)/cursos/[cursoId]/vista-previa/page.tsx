@@ -9,13 +9,14 @@ import "../../../../../components/creador/editor/editor.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vista previa del curso" };
 
-export default async function VistaPreviaPage({
-  params,
-  searchParams,
-}: {
-  params: { cursoId: string };
-  searchParams: { modo?: string | string[] };
-}) {
+export default async function VistaPreviaPage(
+  props: {
+    params: Promise<{ cursoId: string }>;
+    searchParams: Promise<{ modo?: string | string[] }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const carga = await cargarCursoParaEditor(params.cursoId);
   if (carga.estado === "no_encontrado") notFound();
   if (carga.estado === "sin_academia") return <SinAcademia />;

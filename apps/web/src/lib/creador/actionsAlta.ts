@@ -35,7 +35,7 @@ export async function crearAcademiaAction(input: {
   if (motivo) return { ok: false, error: motivo, campos: { subdomain: motivo } };
 
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("crear_academia", {
       p_nombre: p.data.nombre,
       p_subdomain: sub,
@@ -72,7 +72,7 @@ export async function comprobarSubdominioAction(
   const motivo = errorSubdominio(sub);
   if (motivo) return { ok: true, data: { disponible: false, motivo } };
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.rpc("subdominio_disponible", { p_subdomain: sub });
     if (error) {
       const m = mapearErrorAlta(error);

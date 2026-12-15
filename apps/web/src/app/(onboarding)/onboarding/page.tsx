@@ -15,7 +15,7 @@ export default async function OnboardingPage() {
 
   if (!tenant) {
     // Crear una academia exige sesion real (ruta /login: login con correo y contrasena).
-    const { data } = await createSupabaseServerClient().auth.getUser();
+    const { data } = await (await createSupabaseServerClient()).auth.getUser();
     if (!data.user) redirect("/login");
     if (!(await tieneAcceso(data.user.email))) redirect("/auth/bloqueado");
   }

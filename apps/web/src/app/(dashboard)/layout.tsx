@@ -25,7 +25,7 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const usuario = await getUsuarioActual();
-  const ruta = rutaActual();
+  const ruta = await rutaActual();
   // Sin sesion: al login (el demo sin sesion solo existe con ALLOW_DEMO_TENANT=true).
   if (!usuario && !demoPermitido()) {
     redirect(`/login?next=${encodeURIComponent(ruta)}`);
@@ -42,7 +42,7 @@ export default async function DashboardLayout({
       tenant={tenant}
       mostrarAdmin={staff}
       usuarioEmail={usuario?.email ?? null}
-      menuPlegado={cookies().get(COOKIE_MENU)?.value !== "abierto"}
+      menuPlegado={(await cookies()).get(COOKIE_MENU)?.value !== "abierto"}
     >
       {children}
     </AppShell>

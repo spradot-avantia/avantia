@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { enviarPostulacionAction } from "../../../lib/postulacion/actions";
 import { ESTADO_POSTULACION_INICIAL } from "../../../lib/postulacion/validacion";
 import { agendaHref } from "../../marketing/content";
@@ -19,7 +20,7 @@ function Enviar() {
 
 /** Postulación sin cuenta (ADR 014): nombre, correo y a qué te dedicas hoy. */
 export function FormPostulacion() {
-  const [estado, accion] = useFormState(enviarPostulacionAction, ESTADO_POSTULACION_INICIAL);
+  const [estado, accion] = useActionState(enviarPostulacionAction, ESTADO_POSTULACION_INICIAL);
 
   if (estado.ok) {
     const agenda = agendaHref();

@@ -36,11 +36,11 @@ export async function GET(request: NextRequest) {
 
   if (!tokenHash || !type || !TIPOS.has(type)) return destino("/login?error=enlace_invalido");
 
-  const { error } = await createSupabaseServerClient().auth.verifyOtp({ type, token_hash: tokenHash });
+  const { error } = await (await createSupabaseServerClient()).auth.verifyOtp({ type, token_hash: tokenHash });
   if (error) return destino(type === "recovery" ? "/olvide-contrasena?error=enlace_invalido" : "/login?error=enlace_invalido");
 
   if (type === "recovery") return destino("/restablecer-contrasena");
-  const jar = cookies();
+  const jar = await cookies();
   const recordado = type === "signup" ? jar.get(COOKIE_NEXT)?.value : undefined;
   if (recordado) jar.delete(COOKIE_NEXT);
   return destino(sanitizarNext(searchParams.get("next") ?? recordado));

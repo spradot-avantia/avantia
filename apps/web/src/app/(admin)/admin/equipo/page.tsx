@@ -19,7 +19,8 @@ const AVISOS: Record<string, string> = {
 
 // Equipo de Avantia (rol staff, ADR 016). Los correos de STAFF_EMAILS son el arranque:
 // se vuelven a sembrar al ingresar, por eso se quitan editando la variable de entorno.
-export default async function AdminEquipoPage({ searchParams }: { searchParams: { aviso?: string } }) {
+export default async function AdminEquipoPage(props: { searchParams: Promise<{ aviso?: string }> }) {
+  const searchParams = await props.searchParams;
   const [{ data, error }, yo] = await Promise.all([
     supabaseAdmin.from("staff").select("email, created_at, created_by").order("created_at", { ascending: true }),
     getUsuarioActual(),

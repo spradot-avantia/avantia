@@ -24,7 +24,8 @@ function Barra({ valor, alerta }: { valor: number | null; alerta?: boolean }) {
   );
 }
 
-export default async function AnaliticaPage({ searchParams }: { searchParams: { curso?: string } }) {
+export default async function AnaliticaPage(props: { searchParams: Promise<{ curso?: string }> }) {
+  const searchParams = await props.searchParams;
   let a: AnaliticaCurso;
   try {
     if (!(await getCurrentTenant())) return <SinAcademia />;
