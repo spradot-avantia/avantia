@@ -30,7 +30,7 @@ Las señales sobre los estudiantes ya se calculan, pero solo se ven si el creado
 
 ## Consecuencias
 
-- **Variables nuevas en Vercel** (nunca en el repo): `CRON_SECRET`, `RESUMEN_DIARIO_ACADEMIAS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT`.
+- **Variables nuevas en Vercel** (nunca en el repo): `CRON_SECRET`, `RESUMEN_DIARIO_ACADEMIAS`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT`. Opcional, solo en Preview (dev): `RESUMEN_DIARIO_COPIA` (correos separados por coma que reciben copia de cada resumen, para revisarlo; nunca en Production).
 - **Los crons de Vercel solo corren en Production.** En dev el resumen se dispara a mano con el secreto. En el plan Hobby la hora es aproximada (dentro de la hora).
 - **En iPhone, el push solo funciona si el panel está instalado** en la pantalla de inicio (iOS 16.4 o superior). En Android y escritorio funciona desde el navegador.
 - **Las suscripciones vencidas** (404/410) se borran al enviar.

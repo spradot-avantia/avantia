@@ -112,3 +112,8 @@ export function fechaLocal(ahora: number, zona = "America/Santiago"): string {
 export function academiasPiloto(valor: string | undefined): string[] {
   return (valor ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 }
+
+/** Correos del equipo más la copia de `RESUMEN_DIARIO_COPIA` (solo se define en dev), sin repetir. */
+export function destinatarios(equipo: string[], copia: string | undefined): string[] {
+  return [...new Set([...equipo, ...academiasPiloto(copia)].map((c) => c.toLowerCase()))];
+}

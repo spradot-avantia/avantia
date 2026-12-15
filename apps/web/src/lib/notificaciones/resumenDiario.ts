@@ -12,7 +12,7 @@ import { enviarCorreo } from "../email/resend";
 import { supabaseAdmin } from "../supabase/admin";
 import { armarCorreoResumen } from "./correoResumen";
 import { enviarPush } from "./push";
-import { academiasPiloto, armarResumen, fechaLocal, hayQueAvisar, titulares } from "./resumenReglas";
+import { academiasPiloto, armarResumen, destinatarios, fechaLocal, hayQueAvisar, titulares } from "./resumenReglas";
 
 export interface ResultadoAcademia {
   academia: string;
@@ -63,9 +63,10 @@ async function resumenDeAcademia(tenant: TenantCreador, ahora: number, simular: 
 
   // Destinatarios: el equipo de la academia (membresías), cada uno en su propio correo.
   const { data: miembros } = await supabaseAdmin.from("membresias").select("user_id").eq("tenant_id", T);
-  const correos = (
+  const equipo = (
     await Promise.all((miembros ?? []).map(async (m) => (await supabaseAdmin.auth.admin.getUserById(m.user_id as string)).data.user?.email ?? null))
   ).filter((c): c is string => !!c);
+  const correos = destinatarios(equipo, process.env.RESUMEN_DIARIO_COPIA);
   let enviadosCorreo = 0;
   for (const to of correos) {
     if (await enviarCorreo({ to: [to], subject: correo.asunto, html: correo.html, text: correo.text })) enviadosCorreo += 1;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FilaInscripcion } from "../creador/inscripciones";
 import { armarCorreoResumen } from "./correoResumen";
-import { academiasPiloto, armarResumen, asunto, fechaLocal, hayQueAvisar, MAX_POR_GRUPO } from "./resumenReglas";
+import { academiasPiloto, armarResumen, asunto, destinatarios, fechaLocal, hayQueAvisar, MAX_POR_GRUPO } from "./resumenReglas";
 
 const AHORA = Date.parse("2026-12-15T12:00:00Z");
 const insc = (p: Partial<FilaInscripcion>): FilaInscripcion => ({
@@ -118,5 +118,9 @@ describe("utilidades", () => {
   it("lee la lista del piloto", () => {
     expect(academiasPiloto(" a, b ,,")).toEqual(["a", "b"]);
     expect(academiasPiloto(undefined)).toEqual([]);
+  });
+  it("suma la copia a los destinatarios sin repetir", () => {
+    expect(destinatarios(["a@x.cl"], " b@y.cl, A@x.cl ")).toEqual(["a@x.cl", "b@y.cl"]);
+    expect(destinatarios(["a@x.cl"], undefined)).toEqual(["a@x.cl"]);
   });
 });
