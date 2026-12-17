@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { BlogShell } from "@/components/marketing/BlogShell";
 import { ARTICULOS, formatearFecha } from "@/lib/blog/articulos";
@@ -21,6 +22,7 @@ export default function BlogPage() {
         {ARTICULOS.map((a) => (
           <li key={a.slug}>
             <Link className="bl-card" href={`/blog/${a.slug}`}>
+              <Image className="bl-card__img" src={a.portada.src} alt="" width={a.portada.ancho} height={a.portada.alto} sizes="(min-width: 820px) 50vw, 100vw" />
               <p className="bl-meta">
                 <span className="bl-cat">{a.categoria}</span>
                 <time dateTime={a.fecha}>{formatearFecha(a.fecha)}</time>

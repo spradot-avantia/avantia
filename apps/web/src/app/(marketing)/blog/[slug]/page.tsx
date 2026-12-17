@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogShell } from "@/components/marketing/BlogShell";
 import { ApplyButton } from "@/components/marketing/Ctas";
+import { BlogFoto } from "@/components/marketing/BlogFoto";
 import { ARTICULOS, buscarArticulo, formatearFecha } from "@/lib/blog/articulos";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -20,7 +21,16 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     title: `${a.tituloSeo} | Avantia`,
     description: a.descripcion,
     alternates: { canonical: `/blog/${a.slug}` },
-    openGraph: { type: "article", title: a.titulo, description: a.descripcion, publishedTime: a.fecha, locale: "es_CL", siteName: SITE_NAME },
+    openGraph: {
+      type: "article",
+      title: a.titulo,
+      description: a.descripcion,
+      publishedTime: a.fecha,
+      locale: "es_CL",
+      siteName: SITE_NAME,
+      images: [{ url: a.portada.src, width: a.portada.ancho, height: a.portada.alto, alt: a.portada.alt }],
+    },
+    twitter: { card: "summary_large_image", images: [a.portada.src] },
   };
 }
 
@@ -39,6 +49,7 @@ export default async function ArticuloPage(props: { params: Promise<{ slug: stri
     dateModified: a.fecha,
     inLanguage: "es-CL",
     keywords: a.palabraClave,
+    image: `${SITE_URL}${a.portada.src}`,
     mainEntityOfPage: url,
     url,
     author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
@@ -58,6 +69,8 @@ export default async function ArticuloPage(props: { params: Promise<{ slug: stri
           </p>
           <h1>{a.titulo}</h1>
         </div>
+
+        <BlogFoto foto={a.portada} prioridad />
 
         <div className="bl-sum">
           <b>En resumen</b>

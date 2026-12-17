@@ -4,6 +4,7 @@
 // Regla: cada cifra lleva su fuente primaria en `fuentes`; lo no verificado se dice.
 
 import type { ReactNode } from "react";
+import { BlogFoto, type Foto } from "../../components/marketing/BlogFoto";
 
 export type Categoria = "Guía" | "Noticia" | "Historia" | "Opinión";
 
@@ -21,10 +22,14 @@ export interface Articulo {
   /** AAAA-MM-DD */
   fecha: string;
   minutos: number;
+  /** Portada: arriba del artículo, en la tarjeta del índice y como og:image (1600×900). */
+  portada: Foto;
   resumen: string[];
   cuerpo: ReactNode;
   fuentes: { texto: string; url: string }[];
 }
+
+const GARIEV = "Vitaly Gariev";
 
 const alumnosNoTerminan: Articulo = {
   slug: "por-que-tus-alumnos-no-terminan-tu-curso-online",
@@ -36,6 +41,14 @@ const alumnosNoTerminan: Articulo = {
   categoria: "Guía",
   fecha: "2026-12-15",
   minutos: 6,
+  portada: {
+    src: "/blog/alumnos-no-terminan-portada.jpg",
+    alt: "Un hombre con lentes estudia frente a su notebook en el living de su casa, con un lápiz en la boca y un cuaderno abierto.",
+    ancho: 1600,
+    alto: 900,
+    autor: GARIEV,
+    fuenteUrl: "https://unsplash.com/photos/man-working-on-a-laptop-at-a-desk-l_pGKO3rVx4",
+  },
   resumen: [
     "En cursos online abiertos y gratuitos, la mediana de alumnos que termina ronda el 6,5 %.",
     "Hay dos retenciones distintas: que el alumno no abandone y que recuerde lo que aprendió.",
@@ -102,6 +115,17 @@ const alumnosNoTerminan: Articulo = {
         bastan, y si vuelves a preguntar lo importante días después, mejor. Además le muestran al alumno que está
         avanzando.
       </p>
+
+      <BlogFoto
+        foto={{
+          src: "/blog/alumnos-no-terminan-notas.jpg",
+          alt: "Un hombre toma apuntes en un cuaderno junto a su notebook, en una mesa de su casa.",
+          ancho: 1600,
+          alto: 900,
+          autor: GARIEV,
+          fuenteUrl: "https://unsplash.com/photos/man-writing-in-notebook-at-desk-with-laptop-Jeg0c4gnpOM",
+        }}
+      />
 
       <h3>4. Que se note que estás ahí</h3>
       <p>
