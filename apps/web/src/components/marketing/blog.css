@@ -1,0 +1,53 @@
+/* Blog (prefijo bl-). Solo tokens --av-*. Mobile-first. */
+
+.bl-nav { display: inline-flex; align-items: center; min-height: var(--av-target); padding-inline: var(--av-space-3); font-size: var(--av-fs-sm); font-weight: var(--av-fw-medium); }
+.av-scope .bl-nav { color: var(--av-ink-2); text-decoration: none; }
+.av-scope .bl-nav:hover { color: var(--av-blue-700); }
+
+.bl { display: flex; flex-direction: column; }
+.bl-main { flex: 1; width: 100%; padding-block: var(--av-space-6) var(--av-space-8); }
+.bl-foot { padding-bottom: var(--av-space-6); }
+
+/* Índice */
+.bl-head { display: flex; flex-direction: column; gap: var(--av-space-4); max-width: 720px; margin-bottom: var(--av-space-6); }
+.bl-head h1 { margin: 0; font-size: var(--av-fs-h2); font-weight: var(--av-fw-semibold); line-height: var(--av-lh-tight); }
+.bl-head p { margin: 0; color: var(--av-muted); font-size: var(--av-fs-lg); }
+
+.bl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--av-space-4); }
+.bl-card { display: flex; flex-direction: column; gap: var(--av-space-3); height: 100%; padding: 22px 24px; background: var(--av-surface); border: 1px solid var(--av-line); border-radius: var(--av-radius-lg); }
+.av-scope .bl-card { color: inherit; text-decoration: none; }
+.av-scope .bl-card:hover { border-color: var(--av-blue-200); }
+.bl-card h2 { margin: 0; font-size: var(--av-fs-xl); font-weight: var(--av-fw-semibold); line-height: var(--av-lh-heading); }
+.bl-card p { margin: 0; color: var(--av-ink-2); }
+.bl-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--av-fs-sm); color: var(--av-muted); }
+.bl-cat { font-weight: var(--av-fw-semibold); color: var(--av-blue-700); }
+
+/* Artículo */
+.bl-art { max-width: 72ch; margin-inline: auto; display: flex; flex-direction: column; gap: var(--av-space-5); }
+.bl-art__head { display: flex; flex-direction: column; gap: var(--av-space-4); }
+.bl-art__head h1 { margin: 0; font-size: clamp(30px, 7vw, 46px); font-weight: var(--av-fw-semibold); line-height: var(--av-lh-tight); }
+.bl-back { display: inline-flex; align-items: center; min-height: var(--av-target); font-size: var(--av-fs-sm); font-weight: var(--av-fw-medium); }
+.av-scope .bl-back { color: var(--av-blue-700); }
+
+.bl-sum { background: var(--av-surface); border: 1px solid var(--av-line); border-radius: var(--av-radius-lg); padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+.bl-sum b { font-weight: var(--av-fw-semibold); }
+.bl-sum ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--av-ink-2); list-style: disc; }
+
+.bl-body { display: flex; flex-direction: column; gap: var(--av-space-4); font-size: var(--av-fs-lg); line-height: 1.65; }
+.bl-body h2 { margin: var(--av-space-5) 0 0; font-size: var(--av-fs-h3); font-weight: var(--av-fw-semibold); line-height: var(--av-lh-heading); scroll-margin-top: 84px; }
+.bl-body h3 { margin: var(--av-space-3) 0 0; font-size: var(--av-fs-xl); font-weight: var(--av-fw-semibold); line-height: var(--av-lh-heading); }
+.bl-body p { margin: 0; color: var(--av-ink-2); }
+.bl-body ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--av-ink-2); list-style: disc; }
+.bl-body strong { color: var(--av-ink); font-weight: var(--av-fw-semibold); }
+
+.bl-cta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--av-space-4); padding: 26px 24px; background: var(--av-blue-50); border-radius: var(--av-radius-lg); }
+.bl-cta p { margin: 0; color: var(--av-ink-2); }
+
+.bl-src { border-top: 1px solid var(--av-line); padding-top: var(--av-space-4); display: flex; flex-direction: column; gap: var(--av-space-3); font-size: var(--av-fs-sm); color: var(--av-muted); }
+.bl-src h2 { margin: 0; font-size: var(--av-fs-base); font-weight: var(--av-fw-semibold); color: var(--av-ink); }
+.bl-src ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.av-scope .bl-src a { color: var(--av-blue-700); overflow-wrap: anywhere; }
+
+@media (min-width: 820px) {
+  .bl-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

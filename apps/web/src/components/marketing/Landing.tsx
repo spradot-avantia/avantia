@@ -210,6 +210,7 @@ export default function Landing() {
             <span>© Avantia</span>
           </span>
           <nav aria-label="Legal">
+            <Link href="/blog">Blog</Link>
             <Link href="/terminos">Términos y condiciones</Link>
             <Link href="/privacidad">Política de privacidad</Link>
             <AgendaLink>Agenda 20 minutos</AgendaLink>
