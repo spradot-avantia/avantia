@@ -10,7 +10,8 @@ export function leerEnv(): Record<string, string> {
   try {
     for (const l of readFileSync(path.join(__dirname, "..", "..", ".env.local"), "utf8").split(/\r?\n/)) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(l.trim());
-      if (m && !(m[1] in out)) out[m[1]] = m[2];
+      // Quita comillas envolventes ("…" o '…'), como hace Next al leer .env.local.
+      if (m && !(m[1] in out)) out[m[1]] = m[2].replace(/^(["'])(.*)\1$/, "$2");
     }
   } catch {
     /* sin .env.local: se usan solo las variables del proceso */
