@@ -61,7 +61,7 @@ Resumen: **creador casi completo; alumno, cobro y retención por construir.** El
 ## Decisiones abiertas que bloquean
 
 - **Q1** identidad de alumnos: bloquea RQ-05, RQ-14, RQ-15 (todo H1 del lado alumno).
-- **Q6** quiz obligatorio u opcional (RQ-17/18), **Q7** cuota fija vs comisión (RQ-20), **Q4** registro por aplicación, **Q3** MFA propio.
+- **Q6** quiz obligatorio u opcional (RQ-17/18), **Q7** modelo de ingresos (RQ-20), **Q4** registro por aplicación, **Q3** MFA propio.
 - Aprobar ADR 004 (hoy Propuesta).
 
 ## Riesgos vigentes

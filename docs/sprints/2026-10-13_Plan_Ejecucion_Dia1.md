@@ -1,11 +1,11 @@
 # Plan de ejecución — mañana (2026-10-13) y arranque de H1
 
-Basado en: `docs/producto/Requerimientos_MVP.md`, `Investigacion_Retencion.md`, `Investigacion_Mercado_Verificacion.md`, `Impacto_Movil_UX.md`, `docs/Revision_Flujos_Creador_Alumno_2026-10-12.md`.
+Basado en: `docs/producto/Requerimientos_MVP.md`, `Investigacion_Retencion.md`, `Impacto_Movil_UX.md`, `docs/Revision_Flujos_Creador_Alumno_2026-10-12.md`.
 
 ## Qué dicen las investigaciones (lo que cambia el plan)
 
 - **Retención:** el calendario fijo (45% vs 13%) está sobrestimado: en cursos pagos la brecha cohorte vs autoguiado ronda 10 puntos. La presencia del creador pasa a hipótesis. Palancas sólidas: cadencia configurable, onboarding con intención, práctica espaciada, normas sociales. → Mantener cohorte simple y **medir** (RQ-26 no se corta).
-- **Mercado:** "marca propia + Mercado Pago + español" ya lo ofrece Sabionet (desde US$49/mes, 0% comisión). El diferencial a probar es retención medida, multi-tenant para agencias y app de marca (PWA) incluida. → Instrumentación y PWA suben de valor.
+- **Mercado:** documento comercial, fuera del repo. → Instrumentación y PWA suben de valor.
 - **Móvil:** alumno 100% móvil; creador edita en escritorio. PWA mínima en MVP; web push y offline después.
 - **Requerimientos:** 31 RQ ≈ 83 días-persona = 12–16 semanas para el equipo actual → 3 hitos (H1 academia gratis en vivo, H2 retención medible, H3 cobro).
 
@@ -16,7 +16,7 @@ Basado en: `docs/producto/Requerimientos_MVP.md`, `Investigacion_Retencion.md`, 
 | Q1 | "Credenciales por tenant" vs Supabase Auth (un solo `auth.users`) | RQ-05 (alumno) | Identidad compartida, **datos y sesión aislados por host**; escribir ADR 003 |
 | Q3 | MFA propio para creador | RQ-01 | No: con Google ya lo cubre la cuenta Google |
 | Q4 | Registro creador abierto o por aplicación (design partner) | RQ-28 | Por aplicación en H1 |
-| Q7 | Modelo de ingresos (cuota fija vs comisión) | RQ-20 | Cuota fija; no hace falta split en MVP |
+| Q7 | Modelo de ingresos | RQ-20 | Documento comercial; no hace falta split en MVP |
 | Q6 | Quiz obligatorio para completar | RQ-17/18 | Opcional, intentos ilimitados |
 
 ## Meta realista para mañana (1 día, equipo pequeño)
@@ -47,13 +47,11 @@ Si solo alcanza para la mitad: bloques 1–5.
 
 ## Paralelo (no bloquea): validación
 
-- Entrevistas: se agendan según se consigan. Guías ya ajustadas con 9 cambios (rivales por nombre y barrera "gratis al entrar").
-- Hipótesis críticas que condicionan alcance: dominio propio indispensable (H dominio), contenido en YouTube/Vimeo suficiente (riesgo de enlace compartible), cuota fija aceptada frente a "gratis al entrar".
-- Pendientes de verificar: tarifa fija de Hotmart por país, Flow/Webpay, Stripe en Chile y Perú, push iOS 2026, "60% mujeres" (quitar del doc de mercado).
+- Entrevistas: se agendan según se consigan. Guías e hipótesis comerciales, fuera del repo.
+- Pendientes de verificar: Flow/Webpay, Stripe en Chile y Perú, push iOS 2026.
 
 ## Riesgos
 
 1. Alcance: 83 días-persona no caben en 8 semanas con el equipo actual → H1 solo con partner gratuito.
 2. Mercado Pago: doc ambigua sobre medios de pago en split; probar en sandbox antes de prometer.
 3. Video de YouTube/Vimeo no protege contenido de pago.
-4. Documentos de mercado citan cifras de Hotmart (parte interesada).

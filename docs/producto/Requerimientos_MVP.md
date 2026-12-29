@@ -1,6 +1,6 @@
 # Requerimientos del MVP — Avantia LMS
 
-> Recogida de requerimientos (2026-10-12). Fuentes leídas: `Revision_Flujos_Creador_Alumno_2026-10-12.md` (decisiones de Samuel), `Avantia_Flujos_MVP.md`, `avantia-viaje-usuario-mvp` (workflow), `Mercado_Segmento_Expertos_Entrevistas.md`, `Retencion_Evidencia_Inicial.md`, `docs/arquitectura/*`, `db/schema.sql` y `apps/web`.
+> Recogida de requerimientos (2026-10-12). Fuentes leídas: `Revision_Flujos_Creador_Alumno_2026-10-12.md` (decisiones de Samuel), `Avantia_Flujos_MVP.md`, `avantia-viaje-usuario-mvp` (workflow), `Retencion_Evidencia_Inicial.md`, `docs/arquitectura/*`, `db/schema.sql` y `apps/web`.
 >
 > Límites de este documento: no tuve el PDF original de Inkodo; los códigos CR/CU/AL/N salen de la revisión escrita (no aparecen CU-04 ni AL-06; verificar contra el PDF). Las cifras de retención y de mercado están **sin verificar** (lo dicen sus propios documentos). La ley chilena y los datos de Mercado Pago deben confirmarse antes de comprometerse (marcados con "verificar").
 >
@@ -15,7 +15,7 @@
   - **H1 (~7–8 semanas)**: un design partner opera una academia real con cursos gratuitos (cuenta, academia, curso con lecciones, inscripción, player, progreso). Sin quiz, sin cobro, sin correo.
   - **H2**: quiz de término, liberación programada, norma social, correo semanal, dashboard CR-11.
   - **H3**: cobro con Mercado Pago.
-- Orden deliberado: **el cobro va al final** (como ya decía `Avantia_Flujos_MVP.md`) y se puede sustituir por cobro externo + inscripción asistida para los 2–3 primeros partners. Pero la tesis "cobro local" es una de las dos razones por las que alguien dejaría Hotmart, así que no puede quedar fuera de la versión que se muestre a más gente.
+- Orden deliberado: **el cobro va al final** (como ya decía `Avantia_Flujos_MVP.md`) y se puede sustituir por cobro externo + inscripción asistida para los 2–3 primeros partners.
 - Hallazgos del código que cambian el plan (detalle en 4.1): el panel interno usa service role **sin ninguna autenticación**; el middleware tiene un bug de ruteo (`myapp.avantia.app` caería al panel); **Supabase Auth tiene un solo pool de usuarios por proyecto**, lo que choca con "credenciales por academia" (decisión de Samuel); la moneda está fija en ARS; `generar-curso` acepta `tenantId` del body (cualquiera podría gastar créditos de IA de otro tenant).
 
 ---
@@ -26,26 +26,26 @@
 
 > Que **3 a 5 expertos (design partners) de LatAm hispanohablante** lancen una academia con marca y subdominio propios, publiquen un curso de video + texto, lo vendan o regalen a su audiencia en el celular, y vean **quién avanza y quién abandona**, en menos de un día de trabajo del creador. Y medir si las palancas de retención (cadencia, recuperación, presencia) mueven la finalización.
 
-El MVP no tiene que ganarle a Hotmart en funciones. Tiene que probar dos cosas: (1) que un experto pequeño paga o prefiere una plataforma suya en español con cobro local, y (2) que la retención como producto (finalización medible por tenant) es algo que el creador valora. Todo lo que no ayude a probar (1) o (2) en las primeras 8–12 semanas va a DESPUÉS.
+El MVP tiene que probar dos cosas: (1) que un experto prefiere una plataforma propia, en español y con cobro local, y (2) que la finalización medible por tenant es algo que el creador valora. Todo lo que no ayude a probar (1) o (2) va a DESPUÉS. Segmento, competencia y modelo de ingresos: documentos comerciales, fuera del repo.
 
 ### 1.2 Supuestos
 
 | # | Supuesto | Fuente / estado |
 |---|---|---|
-| S1 | Usuario objetivo: experto con audiencia pequeña (<50.000 seguidores) y primer o segundo programa; luego productor multiproducto. Agencias son canal, no cliente del MVP | Mercado doc; **hipótesis** |
-| S2 | El alumno final entra por celular (78% de compras en Hotmart LatAm), edad 40–59, estudios superiores | Mercado doc (fuente parte interesada) |
+| S1 | Usuario objetivo: experto con programa propio y audiencia pequeña | **Hipótesis** |
+| S2 | El alumno final entra principalmente por celular | **Hipótesis**; medir con analítica propia |
 | S3 | Cada experto tiene **una sola academia** y un solo dueño (sin equipo) | `auth_tenant_id()` ya lo asume |
 | S4 | Contenido = **video por enlace (YouTube/Vimeo) + texto**; el creador aloja el video. Sin archivos, sin PDF, sin hosting de video propio | Decisión Samuel |
 | S5 | Registro de creador solo con Google | Decisión Samuel |
 | S6 | Acceso abierto: nadie entra "por invitación" | Decisión Samuel |
 | S7 | Un país/moneda por academia en el MVP (CLP primero por foco de Samuel/equipo; AR/MX/CO después) | **Supuesto mío; confirmar** |
 | S8 | Se arranca con design partners con acompañamiento humano (concierge) para lo caro de automatizar: dominio propio, conexión de pago, soporte | Revisión de flujos: entrada "design partner" aprobada |
-| S9 | Modelo de ingresos de Avantia aún indefinido (cuota fija vs. comisión) | **Abierto**, condiciona el diseño de pagos |
+| S9 | Modelo de ingresos de Avantia: documento comercial, fuera del repo | **Abierto**, condiciona el diseño de pagos |
 | S10 | Equipo: Samuel (producto), un dev, un aprendiz; CEO y CPO apoyan en entrevistas. Capacidad total ≈ 1,4 dev equivalentes | Contexto del encargo |
 
 ### 1.3 No-objetivos del MVP
 
-Competir en funciones con Kajabi/Hotmart; vender fuera de LatAm; contenido corporativo/compliance; marketplace de Avantia; multi-academia por creador; app nativa; que el creador gestione un equipo.
+Competir en cantidad de funciones con otras plataformas; vender fuera de LatAm; contenido corporativo/compliance; marketplace de Avantia; multi-academia por creador; app nativa; que el creador gestione un equipo.
 
 ---
 
@@ -67,14 +67,14 @@ Criterio de corte: **AHORA** solo si (a) está en una decisión ya tomada por Sa
 | **Certificados** | — | Constancia web imprimible al aprobar quiz (candidato a subir si las entrevistas lo piden; S) | Certificados verificables con terceros / insignias abiertas |
 | **Pagos / checkout / cobro local** | Pago único con Mercado Pago, un país por academia, inscripción solo tras webhook confirmado (RQ-19, RQ-20, RQ-21) | Conexión OAuth autoservicio de MP; Flow/Webpay (Chile); cuotas explícitas; cupones; reembolso desde UI; split/comisión; PayPal | Suscripciones/membresías recurrentes; multimoneda por curso; afiliados; order bumps/upsells; boleta electrónica integrada (ver pregunta Q8) |
 | **Marca y dominio** | Subdominio `*.avantia.app`, iniciales + color con ajuste de contraste (RQ-07); dominio propio **operado a mano por el equipo** para los partners que lo exijan (RQ-30) | Dominio propio autoservicio con verificación DNS y SSL automáticos (Vercel Domains API); logo y favicon subidos; correos desde dominio propio | Temas y CSS personalizado; constructor de páginas |
-| **Páginas de venta** | Ficha del curso con descripción, temario, precio, bio del creador (RQ-13) | Testimonios, FAQ, video de venta, constructor de landing por curso | A/B de páginas de venta (competimos en retención, no en ventas) |
+| **Páginas de venta** | Ficha del curso con descripción, temario, precio, bio del creador (RQ-13) | Testimonios, FAQ, video de venta, constructor de landing por curso | A/B de páginas de venta |
 | **Analítica** | Registro de eventos desde el día 1 (RQ-26); dashboard CR-11: inscritos, avance, embudo por lección, resultados de quiz, ventas, exportación CSV (RQ-27) | Cohortes de retención comparadas; A/B por tenant; integración Meta Pixel/GA por academia | BI propio con constructor de reportes |
 | **Notificaciones / email** | SMTP propio para correos de auth (RQ-23); un correo recurrente: "se liberó tu lección" con norma social (RQ-23) | Recordatorios por inactividad; repaso espaciado; correos masivos del creador; WhatsApp | Editor de campañas/automatizaciones de marketing; push nativo |
 | **Soporte** | Soporte humano de Avantia a creadores (canal directo, concierge) (RQ-30) | Centro de ayuda con guías (incluye guía de dominio por proveedor); impersonación para soporte | Chat en vivo, tickets, SLA contractual |
 | **Admin multi-tenant (Avantia)** | Rol staff y panel interno protegido: lista de academias, cursos, estado (RQ-06) | Métricas por tenant para Avantia; suspensión de cuentas; facturación a creadores | Panel de agencias multi-marca (hasta validar el canal agencias) |
-| **Importación / exportación** | Exportar alumnos y progreso a CSV (RQ-27): la propiedad de los datos es parte de la tesis | Importar alumnos desde Hotmart/Teachable (reduce costo de cambio); exportar contenido del curso; borrado de datos desde UI | Migración automática de plataformas ajenas |
+| **Importación / exportación** | Exportar alumnos y progreso a CSV (RQ-27): la propiedad de los datos es parte de la tesis | Importar alumnos desde otras plataformas; exportar contenido del curso; borrado de datos desde UI | Migración automática de plataformas ajenas |
 | **Accesibilidad** | WCAG 2.1 AA en lo que construimos (sección 4) | Subtítulos obligatorios/aviso; auditoría externa | Cumplimiento certificado (VPAT) |
-| **SCORM / xAPI** | — | — | NO: es demanda corporativa; no aparece en el segmento. Sabionet ya lo ofrece; no es nuestro hueco |
+| **SCORM / xAPI** | — | — | NO: es demanda corporativa; no aparece en el segmento. |
 | **API pública / webhooks** | — | Webhooks salientes (alta de alumno, compra) para Zapier/CRM | API pública documentada, SDK |
 | **App móvil** | Web responsive mobile-first (sección 4) | PWA instalable | App nativa o app de marca (cara de mantener; el segmento no la pide hasta ahora) |
 | **SEO / marketing** | Páginas públicas renderizadas en servidor (ya existe) | Sitemap, metadatos OG por curso | Blog/CMS dentro de la academia |
@@ -204,13 +204,13 @@ Para cada ítem: **Req.** (qué), **CA** (criterio de aceptación), **Flujo**, *
 - Req.: Checkout Pro de Mercado Pago creando una preferencia con el token del creador y moneda/país del tenant; el webhook valida la notificación **consultando el pago en la API** (y la firma `x-signature` si está disponible), es idempotente y **recién ahí** crea la inscripción; página de "pago pendiente / aprobado / rechazado" con reintento.
 - CA: un pago aprobado crea exactamente una inscripción aunque llegue 3 veces el webhook; un pago rechazado o pendiente no da acceso; si el webhook tarda, el alumno ve "estamos confirmando tu pago" y accede al aprobarse; el alumno nunca recibe `access_token`.
 - Flujo: AL-02 → pago → AL-04. Estado: **falta** (`lib/mercadopago.ts` instancia el cliente; el webhook devuelve `{received:true}`; `checkout/page.tsx` es un stub; los docs mencionan un webhook de Stripe que **no existe** en el código). Dep.: RQ-14, RQ-20, RQ-21.
-- Por qué AHORA (pero en H3): "cobro local" es una de las dos razones de existir frente a Hotmart. Plan B documentado: cobro fuera de plataforma + inscripción asistida (el creador marca "pagó" en una lista) para los primeros partners. Esta alternativa NO es "invitación": el curso sigue siendo abierto a inscribirse, pero la activación es manual.
+- Por qué AHORA (pero en H3): el cobro local es parte del objetivo (1). Plan B documentado: cobro fuera de plataforma + inscripción asistida (el creador marca "pagó" en una lista) para los primeros partners. Esta alternativa NO es "invitación": el curso sigue siendo abierto a inscribirse, pero la activación es manual.
 
 **RQ-20 Conexión de la cuenta Mercado Pago del creador** — Esf. S (concierge) → L (OAuth, DESPUÉS)
 - Req. MVP: el equipo Avantia carga a mano las credenciales de MP del creador en un campo cifrado (Supabase Vault o cifrado de aplicación), con un indicador "cobro activo" en el panel; el creador no ve ni edita el token.
 - CA: credenciales nunca en logs ni en el cliente; si faltan, el curso de pago no se puede publicar.
 - Estado: **falta**; es "lo más grande que falta" según `Avantia_Flujos_MVP.md` si se hace OAuth completo. Dep.: Q7 (modelo de ingresos), cuenta MP de los partners.
-- Recorte: sin OAuth ni split de comisión en el MVP. Si Avantia cobra cuota fija, el split no hace falta todavía.
+- Recorte: sin OAuth ni split de comisión en el MVP.
 
 **RQ-21 País y moneda por academia** — Esf. S
 - Req.: campos `pais` y `moneda` en `tenants`, elegidos al crear (CLP por defecto); formato de precio con `Intl.NumberFormat` según moneda; el código actual fija `es-AR`/ARS en la ficha.
@@ -334,7 +334,7 @@ Si lo que Samuel quiere es "el alumno de A no ve nada de B ni sus credenciales s
 
 - Avantia actúa como **encargado** del tratamiento; el creador es el **responsable** de los datos de sus alumnos. Esto debe quedar en los términos (RQ-29).
 - **Chile:** la Ley 21.719 de protección de datos personales (publicada en diciembre de 2024) entraría en plena vigencia a fines de 2026, es decir, en semanas desde hoy. **Verificar con abogado** fecha exacta, bases de licitud, derechos ARCO+ (acceso, rectificación, supresión, oposición, portabilidad, bloqueo) y obligaciones sobre transferencias internacionales (Supabase y Vercel procesan fuera de Chile).
-- Otros mercados prioritarios (por el segmento Hotmart): México (LFPDPPP), Colombia (Ley 1581), Argentina (Ley 25.326), Perú (Ley 29733). Mínimo común: aviso de privacidad, consentimiento, derecho de supresión.
+- Otros mercados prioritarios: México (LFPDPPP), Colombia (Ley 1581), Argentina (Ley 25.326), Perú (Ley 29733). Mínimo común: aviso de privacidad, consentimiento, derecho de supresión.
 - NF-30: recolectar solo nombre, correo y actividad de aprendizaje; sin documentos de identidad en el MVP.
 - NF-31: poder borrar a un alumno (inscripciones, progreso, intentos) y exportar sus datos en < 15 días por solicitud (proceso manual aceptable).
 - NF-32: seleccionar región de Supabase y documentarla en la política; evaluar São Paulo para latencia a LatAm.
@@ -384,7 +384,7 @@ Priorizadas: las 1–5 bloquean desarrollo de H1; las 6–10 bloquean H2/H3; el 
 | Q4 | **Entrada:** ¿cualquiera puede crear una academia o solo design partners aprobados (landing con "aplicar")? | Solo aprobados al inicio: se controla soporte y calidad; se guarda la solicitud y se habilita al usuario |
 | Q5 | **Subdominio ocupado:** ¿solo "elige otro" o con sugerencias? | Solo "elige otro" (la nota "Etapa 2" lo respalda) |
 | Q6 | **Quiz:** ¿obligatorio para marcar completado? ¿nota mínima? ¿solo opción múltiple? ¿se puede reintentar sin límite? | Opcional por curso; si existe, requerido para "completado"; nota mínima configurable por curso, default 70%; solo opción múltiple; intentos ilimitados |
-| Q7 | **Modelo de ingresos de Avantia:** ¿cuota fija mensual, comisión por venta, o gratis para design partners? Define si se necesita split/`application_fee` | Gratis para los 3–5 primeros; probar cuota fija en entrevistas (la guía A mide disposición a pagar). Evita construir split antes de saber |
+| Q7 | **Modelo de ingresos de Avantia:** define si se necesita split/`application_fee` | Documento comercial, fuera del repo. No construir split antes de decidirlo |
 | Q8 | **Facturación:** el creador en Chile debe emitir boleta/factura; ¿Avantia lo resuelve o el creador lo hace afuera? | Afuera en MVP; preguntarlo en entrevistas porque puede ser decisivo |
 | Q9 | **Protección del contenido:** ¿se acepta que un video de pago en YouTube/Vimeo sea compartible por enlace? | Aceptar y advertir; verificar en entrevistas cuánto importa |
 | Q10 | **País/moneda del primer partner y pasarela:** ¿Chile con Mercado Pago? ¿o Flow/Webpay (más usados en Chile)? ¿multi-país desde el inicio? | Un país por tenant; confirmar cobertura de Mercado Pago (Checkout Pro/OAuth) en Chile y el medio de pago que prefieren los partners (verificar) |
@@ -402,30 +402,7 @@ Priorizadas: las 1–5 bloquean desarrollo de H1; las 6–10 bloquean H2/H3; el 
 
 ## 7. Hipótesis a validar en las entrevistas
 
-Cada decisión de alcance asume algo. La columna "Pregunta de la guía" refiere a `Mercado_Segmento_Expertos_Entrevistas.md` (Guía A salvo que diga B). La **señal de invalidación** indica qué obligaría a mover el ítem entre columnas.
-
-| ID | Decisión de alcance | Hipótesis que supone | Cómo probarla (preguntas) | Señal de invalidación → cambio |
-|---|---|---|---|---|
-| H-1 | Solo Google para el creador | Los expertos tienen cuenta Google y no la ven como barrera | Contexto y herramientas (sección 2); observar al registrarse en el prototipo | Más de 1 de cada 4 sin cuenta Google → agregar correo+contraseña |
-| H-2 | Solo video + texto, sin PDF/archivos | El material del experto cabe en video y texto; no depende de plantillas, guías o descargables | Sección 2 ("paso a paso de tu último curso"): ¿qué entregaste además del video? | Que la mayoría use PDFs/plantillas como parte central → mover adjuntos a AHORA |
-| H-3 | Video por enlace, sin hosting propio | Ya tienen sus videos en YouTube/Vimeo o aceptan subirlos ahí | Sección 2: ¿dónde alojas tus videos hoy? | Piden protección o subida directa → hosting (Bunny/Mux) a DESPUÉS temprano |
-| H-4 | Aceptar que el contenido sea compartible por enlace | A los creadores pequeños no les preocupa la fuga de contenido o ya usan Vimeo privado | Sección 5 (riesgo) y 3: ¿has tenido filtraciones? ¿qué haces para protegerlo? | Preocupación recurrente → Vimeo con dominio restringido como requisito o hosting protegido |
-| H-5 | Sin acceso por invitación | Venden a audiencia abierta, no a grupos cerrados o privados | Sección 2/6: ¿cómo entra un alumno hoy? ¿pagan o se les invita? | Coaches de ticket alto que invitan a mano → inscripción asistida/privada como DESPUÉS prioritario |
-| H-6 | Subdominio en MVP, dominio propio concierge | La marca percibida con `*.avantia.app` basta para empezar | Sección 5 (qué tan importante es dominio propio) | Que más de la mitad lo exija para firmar → automatizar dominio propio antes |
-| H-7 | Identidad visual solo con iniciales + color | La marca visual (logo) no es decisiva en el primer mes | Sección 5 | Rechazo explícito → logo y favicon subidos a AHORA (S) |
-| H-8 | Cobro único con Mercado Pago, un país por academia | Sus alumnos pagan con medios que MP cubre; no necesitan suscripciones ni multimoneda | Sección 6 (países, cobros) y 7 (gasto) | Pasarela distinta (Flow/Webpay, transferencia) o venta recurrente → cambiar pasarela o priorizar suscripciones |
-| H-9 | Sin comisión/split por ahora; cuota fija o gratis | Prefieren pagar una cuota previsible a pagar comisión | Sección 7 (disposición a pagar, "caro" vs "sospechosamente barato") y Guía B (cómo pagan las agencias) | Nadie declara gasto mayor al plan más barato de la competencia → replantear precio (criterio de descarte del doc) |
-| H-10 | Mobile-first | Sus alumnos consumen principalmente desde celular | Sección 6 (alumnos y países); revisar analítica de su plataforma actual | Consumo mayoritario en escritorio → relajar prioridad móvil del player |
-| H-11 | Cohorte con inicio común y goteo | Los expertos pueden y quieren sostener una cadencia fija | Sección 4 (qué has probado: cohortes, desafíos); módulo coach | Prefieren acceso inmediato o "a tu ritmo" → cohorte opcional y marketing "a tu ritmo" |
-| H-12 | Quiz de término | Un quiz agrega valor para el alumno y el creador lo creará | Módulo académico: ¿qué evaluación exigen? Sección 4 | Nadie usa evaluación → dejarlo opcional y de bajo énfasis; priorizar certificados si piden constancia |
-| H-13 | Sin comunidad, solo contacto directo | El alumno se conforma con acceso al creador; la comunidad no es requisito de compra | Sección 3: ¿qué haces a mano? (WhatsApp, Zoom); sección 4 | Comunidad aparece como dolor central → comentarios por lección pasan a AHORA |
-| H-14 | Dashboard como prioridad (CR-11) | El creador mide hoy poco o nada de avance y abandono, y lo desea | Sección 4: ¿qué % termina? ¿cómo lo mides? | Les basta con ventas/inscritos → recortar embudo por lección |
-| H-15 | Exportar CSV como propiedad de datos | Les importa poseer los datos y contacto de alumnos | Sección 5: ¿quién tiene los datos? | Indiferencia → bajar a DESPUÉS |
-| H-16 | IA diferida | El tiempo de armar el curso no es el principal freno para publicar | Sección 2: ¿qué fue lo más lento? ¿cuántas horas tomó armar? | La creación del curso es el dolor número uno → IA de temario sube a AHORA |
-| H-17 | Certificados diferidos | El experto no los exige como parte de la venta | Módulo académico; sección 2 | Más de la mitad los pide → constancia web simple a AHORA (S) |
-| H-18 | Soporte concierge a 3–5 partners | El equipo puede atender manualmente dominios, conexión de pago y dudas | Guía B: tiempos de montaje por cliente | Que el onboarding manual supere ~4 horas por partner → automatizar |
-| H-19 | Español LatAm como diferencial + cobro local | Importa más que el precio de entrada cero de Hotmart | Sección 2/7: por qué eligieron su plataforma; qué los haría cambiar | Mayoría conforme con Hotmart y valora costo cero (criterio de descarte del doc) → replantear el posicionamiento |
-| H-20 | Las palancas de retención son valoradas por el creador | El creador percibe la finalización como problema propio, no solo la venta | Sección 4 completa; criterio "el dolor principal es conseguir alumnos y no operar el curso" | Si el dolor es captar alumnos, no operarlos → revisar tesis y mover recursos a venta/embudos |
+Movida el 2026-12-29 a los documentos comerciales, fuera del repo (`Requerimientos_MVP_completo.md`, H-1 a H-20).
 
 ---
 
@@ -465,7 +442,6 @@ Cada decisión de alcance asume algo. La columna "Pregunta de la guía" refiere 
 2. **Dependencias externas** (Google OAuth, Mercado Pago, SMTP/dominio de envío, DNS del partner): iniciar trámites en la semana 1 aunque se usen en la semana 8.
 3. **Un solo desarrollador con conocimiento de RLS** es un punto único de falla: el aprendiz debe escribir pruebas de aislamiento desde RQ-04.
 4. **Evidencia de retención no verificada:** no condicionar la arquitectura a que se confirme (los eventos de RQ-26 sirven en cualquier caso).
-5. **Sabionet y Hotmart** compiten en cobro local y español: el diferencial a demostrar es retención medida y white-label real, no funciones.
 
 ---
 
