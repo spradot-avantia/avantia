@@ -5,8 +5,6 @@
 // LISTA BLANCA (cada entrada debe justificarse; para agregar una, revisa que el
 // archivo filtre por tenant_id / no sea codigo de cliente y anotalo aqui):
 //   - lib/tenant/resolve.ts            resolver host -> tenant (cruza tenants por diseno)
-//   - app/api/tenants/resolve/route.ts resolucion de host para el middleware
-//   - app/api/tenants/domain/route.ts  alta de dominio propio (filtra por tenant)
 //   - app/(admin)/admin/ (prefijo)     zona interna de Avantia (ADR 017): el layout exige esStaff() (deniega por
 //                                      defecto) y trabaja sobre TODAS las academias por diseno. Un archivo "use client"
 //                                      ahi sigue prohibido
@@ -38,8 +36,6 @@ const RAIZ = join(process.cwd(), "apps", "web", "src");
 const BASE = "apps/web/src/";
 const LISTA_BLANCA = new Set([
   "lib/tenant/resolve.ts",
-  "app/api/tenants/resolve/route.ts",
-  "app/api/tenants/domain/route.ts",
   "app/(admin)/admin/", // prefijo: ver nota arriba
   "lib/admin/actions.ts",
   "lib/staff.ts",
