@@ -888,6 +888,34 @@ alter table postulaciones drop constraint if exists postulaciones_descripcion_ch
 alter table postulaciones add constraint postulaciones_descripcion_check
   check (descripcion is null or char_length(descripcion) <= 600);
 
+-- 0028: filtro y origen del formulario de postulación (Q1 2027).
+alter table postulaciones add column if not exists dedicacion text;
+alter table postulaciones add column if not exists tiene_alumnos text;
+alter table postulaciones add column if not exists publicar_en text;
+alter table postulaciones add column if not exists horas_semana text;
+alter table postulaciones add column if not exists origen text not null default 'directo';
+alter table postulaciones add column if not exists califica boolean;
+
+alter table postulaciones drop constraint if exists postulaciones_dedicacion_check;
+alter table postulaciones add constraint postulaciones_dedicacion_check
+  check (dedicacion is null or dedicacion in ('vende_online', 'clases_presenciales', 'consultor_coach', 'otro'));
+alter table postulaciones drop constraint if exists postulaciones_tiene_alumnos_check;
+alter table postulaciones add constraint postulaciones_tiene_alumnos_check
+  check (tiene_alumnos is null or tiene_alumnos in ('tiene_alumnos', 'tiene_contenido', 'idea'));
+alter table postulaciones drop constraint if exists postulaciones_publicar_en_check;
+alter table postulaciones add constraint postulaciones_publicar_en_check
+  check (publicar_en is null or publicar_en in ('2_semanas', '30_dias', '2_3_meses', 'no_se'));
+alter table postulaciones drop constraint if exists postulaciones_horas_semana_check;
+alter table postulaciones add constraint postulaciones_horas_semana_check
+  check (horas_semana is null or horas_semana in ('menos_2', '2_4', '5_mas'));
+alter table postulaciones drop constraint if exists postulaciones_origen_check;
+alter table postulaciones add constraint postulaciones_origen_check
+  check (origen ~ '^[A-Za-z0-9-]{1,12}$' or origen = 'directo');
+
+-- Para contar postulaciones por celda del experimento (A-M2, B-M3…).
+create index if not exists postulaciones_origen_created_idx on postulaciones (origen, created_at desc);
+
+
 -- Una postulacion por correo (sin distinguir mayusculas).
 create unique index if not exists postulaciones_email_key on postulaciones (lower(email));
 

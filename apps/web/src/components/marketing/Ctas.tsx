@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { textoCupos } from "./content";
+import { textoCuposDisponibles } from "./content";
 
 type Size = "lg" | "sm";
 
@@ -40,7 +40,7 @@ export function StickyBar() {
     <div className="lp-sticky">
       <div className="lp-sticky__lbl">
         <b>Programa fundador</b>
-        <span>{textoCupos()} · Programa gratis</span>
+        <span>{textoCuposDisponibles()} · Gratis</span>
       </div>
       <a className="av-btn av-btn--primary av-btn--sm" href={postularHref()}>
         Postular

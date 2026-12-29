@@ -28,7 +28,6 @@ export const STEPS_STUDENT = [
 
 export const FUTURE = [
   { icon: "bar", title: "Progreso y logros", text: "Que tus alumnos vean su avance y celebren cada módulo." },
-  { icon: "card", title: "Pasarela de pago", text: "Cobra a tus alumnos y emite sus documentos tributarios desde tu academia." },
   { icon: "dots", title: "Comunidad del curso", text: "Un espacio para que tus alumnos conversen y se apoyen." },
   { icon: "video", title: "Sesiones en vivo", text: "Seminarios y encuentros dentro de tu academia." },
   { icon: "award", title: "Certificaciones", text: "Certificados con tu marca para tus alumnos al completar un curso." },
@@ -44,12 +43,12 @@ export const FAQS: { q: string; a: string }[] = [
   { q: "¿Necesito conocimientos técnicos?", a: "La plataforma está diseñada para que no necesites conocimientos de programación. De todas formas te acompañamos en la configuración de tu academia, incluida la conexión de tu dominio si hace falta." },
   { q: "¿Cuánto cuestan los planes?", a: "Estamos definiendo los planes junto con el primer grupo. Como fundador, accedes a un precio preferente durante los dos primeros meses." },
   { q: "¿Cobran comisión por las ventas de mis cursos?", a: "No. No cobramos comisión por las ventas de tus cursos." },
-  { q: "¿Con qué medios de pago pueden pagar mis alumnos?", a: "En esta etapa inicial deben gestionar directamente el pago contigo, en el futuro será automático a través de una pasarela de pago." },
+  { q: "¿Con qué medios de pago pueden pagar mis alumnos?", a: "Tus alumnos pagan directamente en tu academia, a través de la pasarela de pago integrada de Mercado Pago." },
   { q: "¿Quién emite la boleta o factura a mis alumnos?", a: "Tu academia emite la boleta o factura directamente a sus alumnos. Próximamente Avantia te ayudará con el envío de la factura." },
   { q: "¿Mis contenidos y los datos de mis alumnos siguen siendo míos?", a: "Sí. Tus contenidos y los datos de tus alumnos siguen siendo tuyos. Nosotros nos encargamos de almacenarlos y protegerlos por ti." },
   { q: "¿Puedo usar mi propio dominio?", a: "Sí, puedes conectar tu propio dominio y te ayudamos con la configuración." },
   { q: "¿Qué pasa si no quedo en el primer grupo?", a: "Quedas en la lista de espera y te avisamos cuando abramos el siguiente." },
-  { q: "¿Cómo postulo?", a: "Dejas tu nombre, tu correo y una o dos frases sobre lo que haces hoy. No necesitas crear una cuenta. Te escribimos, y si te aceptamos, te invitamos a registrarte. También puedes agendar 20 minutos con nosotros." },
+  { q: "¿Cómo postulo?", a: "Dejas tu nombre, tu correo y cuatro preguntas cortas sobre lo que enseñas y cuándo podrías publicar. Toma menos de dos minutos y no necesitas crear una cuenta. Te escribimos, y si te aceptamos, te invitamos a registrarte. También puedes agendar 20 minutos con nosotros." },
 ];
 
 /** Datos de contacto y enlaces públicos de la landing. */
@@ -114,13 +113,15 @@ export function textoCupos(): string {
   return `${CUPOS_FUNDADOR} ${CUPOS_FUNDADOR === 1 ? "cupo" : "cupos"} de ${CUPOS_FUNDADOR_TOTAL}`;
 }
 
-// Mínimo de alumnos para postular al programa fundador. Lo decide el equipo:
-// mientras sea null, el perfil dice solo "tienes alumnos" (no inventar el número).
-export const MIN_ALUMNOS_FUNDADOR: number | null = null;
+/** Barra fija móvil: "4 cupos disponibles de 5", "1 cupo disponible de 5" o "Cupos completos". */
+export function textoCuposDisponibles(): string {
+  if (CUPOS_FUNDADOR <= 0) return "Cupos completos";
+  return CUPOS_FUNDADOR === 1 ? `1 cupo disponible de ${CUPOS_FUNDADOR_TOTAL}` : `${CUPOS_FUNDADOR} cupos disponibles de ${CUPOS_FUNDADOR_TOTAL}`;
+}
 
 // Video demo de la plataforma en "Míralo funcionar" (YouTube). Para cambiarlo, pega
 // aquí el id: lo que va después de "watch?v=" en el enlace.
 export const VIDEO_DEMO = {
   id: "zUr9JNuhwiA",
   titulo: "Demo de Avantia: así se crea tu academia",
-};
+};

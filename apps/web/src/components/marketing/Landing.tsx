@@ -13,7 +13,7 @@ import { LoQueViene } from "./LoQueViene";
 import { AvisoCookies, PreferenciasCookies } from "./AvisoCookies";
 import { LogoInicio } from "./LogoInicio";
 import { ApplyButton, PostularCta, StickyBar, loginHref } from "./Ctas";
-import { CONTACTO, CUPOS_FUNDADOR_TOTAL, FAQS, MIN_ALUMNOS_FUNDADOR, agendaHref, textoCupos } from "./content";
+import { CONTACTO, CUPOS_FUNDADOR_TOTAL, FAQS, agendaHref, textoCupos } from "./content";
 import "./landing.css";
 
 function Logo({ mark, word }: { mark: number; word: number }) {
@@ -79,7 +79,7 @@ export default function Landing() {
         <section className="lp-hero" aria-labelledby="hero-title">
           <div className="lp-wrap lp-hero__grid">
             <div className="lp-hero__copy">
-              <span className="av-overline">Para Avantians: expertos que ya enseñan online</span>
+              <span className="av-overline">Para expertos que enseñan o quieren enseñar online</span>
               <h1 id="hero-title"><span>Tu academia online,</span> <span className="lp-hero__marca">con tu marca</span></h1>
               <p className="lp-sub">Sube tus cursos, recibe los pagos de tus alumnos y entrégales una experiencia con tu marca, a tu manera.</p>
               <PostularCta />
@@ -126,7 +126,7 @@ export default function Landing() {
               <span className="av-overline">Programa fundador</span>
               <h2 className="av-h2">Lanza tu academia gratis, con acompañamiento de nuestro equipo</h2>
               <span className="lp-cupos">{textoCupos()} disponibles en el primer grupo</span>
-              <p className="av-lede">Buscamos a {CUPOS_FUNDADOR_TOTAL} Avantians, expertos que ya enseñan online, para construir Avantia junto a ellos.</p>
+              <p className="av-lede">Para expertos que tienen alumnos o un contenido listo para enseñar, y quieren lanzarlo con su propia marca. Buscamos a {CUPOS_FUNDADOR_TOTAL} Avantians para construir Avantia junto a ellos.</p>
             </div>
             <div className="lp-fgrid">
               <div className="lp-fbox">
@@ -148,10 +148,9 @@ export default function Landing() {
               <div className="lp-fbox lp-fbox--dest">
                 <h3>Es para ti si</h3>
                 <BulletList icon="check" color="#fff" items={[
-                  MIN_ALUMNOS_FUNDADOR
-                    ? `Ya enseñas online y tienes al menos ${MIN_ALUMNOS_FUNDADOR} alumnos.`
-                    : "Ya enseñas online y tienes alumnos.",
-                  "Tienes una marca personal o quieres construirla.",
+                  "Tienes un curso, un programa o personas que ya quieren aprender contigo.",
+                  "Puedes publicar tu primer curso en los próximos 30 días.",
+                  "Puedes dedicarle unas 3 horas a la semana a armarlo.",
                 ]} />
               </div>
             </div>
@@ -224,4 +223,4 @@ export default function Landing() {
       <AvisoCookies />
     </div>
   );
-}
+}
