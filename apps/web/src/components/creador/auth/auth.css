@@ -297,3 +297,29 @@
   border: 1px solid var(--av-line);
   border-radius: var(--av-radius-lg);
 }
+
+/* ----- Postulación en pasos (solo celular) -----
+   Hasta 640 px: un paso a la vez, barra de progreso y botones Atrás / Siguiente; «Enviar» solo en el
+   último paso. Desde 641 px el formulario se ve completo y la barra y los botones de paso se ocultan. */
+.au-paso { display: grid; gap: var(--av-space-4); }
+.au-progreso, .au-nav-pasos { display: none; }
+.au-progreso__txt { margin: 0 0 8px; font-size: var(--av-fs-sm); font-weight: var(--av-fw-semibold); color: var(--av-ink-2); }
+.au-progreso__txt:focus { outline: none; }
+.au-progreso__txt:focus-visible { outline: 2px solid var(--av-blue-400); outline-offset: 2px; border-radius: 4px; }
+.au-progreso__barra { height: 8px; overflow: hidden; border-radius: 999px; background: var(--av-surface-2); box-shadow: inset 0 0 0 1px var(--av-line); }
+.au-progreso__barra > span { display: block; height: 100%; border-radius: inherit; background: var(--av-blue-600); transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .au-progreso__barra > span { transition: none; } }
+
+@media (max-width: 640px) {
+  .au-progreso { display: block; }
+  .au-pasos .au-paso[data-activo="false"] { display: none; }
+  .au-nav-pasos { display: flex; gap: var(--av-space-2); }
+  .au-nav-pasos > * { flex: 1; }
+  /* «Enviar», el texto legal y «¿Ya te aceptamos?» solo en el último paso. */
+  .au-pasos:not([data-paso="2"]) .au-enviar,
+  .au-pasos:not([data-paso="2"]) .au-pasos__legal { display: none; }
+  /* En el último paso, «Enviar» va primero y «Atrás» debajo. */
+  .au-pasos[data-paso="2"] .au-nav-pasos { order: 1; }
+  .au-pasos[data-paso="2"] .au-pasos__legal,
+  .au-pasos[data-paso="2"] .au-alt { order: 2; }
+}

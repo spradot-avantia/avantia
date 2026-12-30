@@ -27,7 +27,6 @@ export const STEPS_STUDENT = [
 ];
 
 export const FUTURE = [
-  { icon: "bar", title: "Progreso y logros", text: "Que tus alumnos vean su avance y celebren cada módulo." },
   { icon: "dots", title: "Comunidad del curso", text: "Un espacio para que tus alumnos conversen y se apoyen." },
   { icon: "video", title: "Sesiones en vivo", text: "Seminarios y encuentros dentro de tu academia." },
   { icon: "award", title: "Certificaciones", text: "Certificados con tu marca para tus alumnos al completar un curso." },

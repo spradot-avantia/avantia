@@ -68,6 +68,7 @@ export default function Landing() {
         <div className="lp-wrap lp-top__in">
           <LogoInicio><Logo mark={36} word={18} /></LogoInicio>
           <div className="lp-top__act">
+            <Link className="lp-top__blog" href="/blog">Blog</Link>
             <a className="av-btn av-btn--secondary av-btn--sm" href={loginHref()}>Ingresar</a>
             <ApplyButton size="sm">Postular</ApplyButton>
           </div>
@@ -204,17 +205,22 @@ export default function Landing() {
 
       <footer className="lp-foot">
         <div className="lp-wrap">
-          <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div className="lp-foot__marca">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 11 }}><Logo mark={32} word={16} /></span>
             <span>© Avantia</span>
-          </span>
-          <nav aria-label="Legal">
-            <Link href="/blog">Blog</Link>
-            <Link href="/terminos">Términos y condiciones</Link>
-            <Link href="/privacidad">Política de privacidad</Link>
-            <AgendaLink>Agenda 20 minutos</AgendaLink>
-            <span><a href={`mailto:${CONTACTO}`}>{CONTACTO}</a></span>
-            <PreferenciasCookies />
+          </div>
+          {/* Primera fila: lo legal (cookies incluidas). Segunda: blog, agenda y contacto. */}
+          <nav aria-label="Pie de página" className="lp-foot__nav">
+            <div className="lp-foot__fila">
+              <Link href="/terminos">Términos y condiciones</Link>
+              <Link href="/privacidad">Política de privacidad</Link>
+              <PreferenciasCookies />
+            </div>
+            <div className="lp-foot__fila">
+              <Link href="/blog">Blog</Link>
+              <AgendaLink>Agenda 20 minutos</AgendaLink>
+              <span><a href={`mailto:${CONTACTO}`}>{CONTACTO}</a></span>
+            </div>
           </nav>
         </div>
       </footer>
