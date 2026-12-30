@@ -64,7 +64,6 @@ export function sanitizarNext(next: unknown, porDefecto = "/inicio"): string {
   // "/" es la landing, no el inicio del panel (ADR 012).
   if (next === "/") return porDefecto;
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return porDefecto;
-  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f]/.test(next)) return porDefecto;
   if (/^\/(login|signup|olvide-contrasena|auth)(\/|\?|$)/.test(next)) return porDefecto;
   return next;

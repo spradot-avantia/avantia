@@ -15,7 +15,7 @@ export function CopiarEnlace({
   variante?: "primary" | "secondary" | "ghost";
 }) {
   const [estado, setEstado] = useState<"idle" | "ok" | "error">("idle");
-  const t = useRef<ReturnType<typeof setTimeout>>();
+  const t = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   async function copiar() {
     try {

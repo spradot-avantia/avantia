@@ -38,8 +38,8 @@ import {
 const limiteLogin = crearLimitador(8, 10 * 60_000);
 const limiteCorreo = crearLimitador(5, 10 * 60_000);
 
-function ipCliente(): string {
-  const h = headers();
+async function ipCliente(): Promise<string> {
+  const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "desconocida";
 }
 
@@ -52,9 +52,9 @@ export async function signInAction(_prev: EstadoForm, fd: FormData): Promise<Est
   const parsed = loginSchema.safeParse({ email: texto(fd, "email"), password: texto(fd, "password") });
   const valores = { email: texto(fd, "email")?.trim() };
   if (!parsed.success) return { errores: erroresPorCampo(parsed.error), valores };
-  if (!limiteLogin.permitir(`${ipCliente()}|${parsed.data.email}`)) return { mensaje: MSG_LIMITE, valores };
+  if (!limiteLogin.permitir(`${await ipCliente()}|${parsed.data.email}`)) return { mensaje: MSG_LIMITE, valores };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -78,11 +78,11 @@ export async function signUpAction(_prev: EstadoForm, fd: FormData): Promise<Est
   const next = sanitizarNext(texto(fd, "next"));
   const valores = { email: texto(fd, "email")?.trim(), nombre: texto(fd, "nombre")?.trim() };
   if (!parsed.success) return { errores: erroresPorCampo(parsed.error), valores };
-  if (!limiteCorreo.permitir(`signup|${ipCliente()}`)) return { mensaje: MSG_LIMITE, valores };
+  if (!limiteCorreo.permitir(`signup|${await ipCliente()}`)) return { mensaje: MSG_LIMITE, valores };
   // Registro por invitación (ADR 014): solo correos con postulación aceptada.
   if (!(await puedeRegistrarse(parsed.data.email))) return { mensaje: MSG_SIN_INVITACION, valores };
 
-  const { data, error } = await createSupabaseServerClient().auth.signUp({
+  const { data, error } = await (await createSupabaseServerClient()).auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -101,13 +101,13 @@ export async function signUpAction(_prev: EstadoForm, fd: FormData): Promise<Est
   // El enlace del correo no lleva `next` (la plantilla usa {{ .SiteURL }}): se recuerda
   // en una cookie para que /auth/confirm vuelva, p. ej., a /postular.
   if (next !== "/inicio") {
-    cookies().set(COOKIE_NEXT, next, { httpOnly: true, sameSite: "lax", secure: true, path: "/auth", maxAge: 60 * 60 * 24 });
+    (await cookies()).set(COOKIE_NEXT, next, { httpOnly: true, sameSite: "lax", secure: true, path: "/auth", maxAge: 60 * 60 * 24 });
   }
   return { ok: true, mensaje: MSG_REVISA_CORREO };
 }
 
 export async function signOutAction(): Promise<void> {
-  await createSupabaseServerClient().auth.signOut();
+  await (await createSupabaseServerClient()).auth.signOut();
   redirect("/login");
 }
 
@@ -115,9 +115,9 @@ export async function solicitarRecuperacionAction(_prev: EstadoForm, fd: FormDat
   const parsed = recuperacionSchema.safeParse({ email: texto(fd, "email") });
   const valores = { email: texto(fd, "email")?.trim() };
   if (!parsed.success) return { errores: erroresPorCampo(parsed.error), valores };
-  if (!limiteCorreo.permitir(`recuperacion|${ipCliente()}`)) return { mensaje: MSG_LIMITE, valores };
+  if (!limiteCorreo.permitir(`recuperacion|${await ipCliente()}`)) return { mensaje: MSG_LIMITE, valores };
 
-  const { error } = await createSupabaseServerClient().auth.resetPasswordForEmail(parsed.data.email, {
+  const { error } = await (await createSupabaseServerClient()).auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${urlPanel()}/auth/confirm?next=/restablecer-contrasena`,
   });
   // Solo se informa el límite; cualquier otro resultado se responde igual (anti-enumeración).
@@ -133,7 +133,7 @@ export async function restablecerContrasenaAction(_prev: EstadoForm, fd: FormDat
   });
   if (!parsed.success) return { errores: erroresPorCampo(parsed.error) };
 
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) {
     return { mensaje: "Tu enlace venció o ya se usó. Pide uno nuevo desde “Olvidé mi contraseña”." };
@@ -146,7 +146,7 @@ export async function restablecerContrasenaAction(_prev: EstadoForm, fd: FormDat
 export async function signInWithGoogleAction(formData: FormData) {
   const next = sanitizarNext(texto(formData, "next"));
 
-  const { data, error } = await createSupabaseServerClient().auth.signInWithOAuth({
+  const { data, error } = await (await createSupabaseServerClient()).auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: `${urlPanel()}/auth/callback?next=${encodeURIComponent(next)}`,

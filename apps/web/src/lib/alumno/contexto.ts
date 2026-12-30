@@ -5,13 +5,13 @@ import { headers } from "next/headers";
 import { resolveTenantByHostname } from "../tenant/resolve";
 import type { Tenant } from "../../types/tenant";
 
-function hostActual(): string {
-  return (headers().get("host") ?? "").split(":")[0].trim().toLowerCase();
+async function hostActual(): Promise<string> {
+  return ((await headers()).get("host") ?? "").split(":")[0].trim().toLowerCase();
 }
 
 /** Tenant dueño del host actual, o null si el host no corresponde a ninguna academia. */
 export const getTenantPublico = cache(async (): Promise<Tenant | null> => {
-  const host = hostActual();
+  const host = await hostActual();
   if (!host) return null;
   return resolveTenantByHostname(host);
 });
@@ -30,15 +30,15 @@ export async function requireTenantPublico(): Promise<Tenant> {
 }
 
 /** https://<host> de la academia (http solo en localhost), para enlaces de correo. */
-export function origenPublico(): string {
-  const h = headers();
+export async function origenPublico(): Promise<string> {
+  const h = await headers();
   const host = h.get("host") ?? "";
   const proto = h.get("x-forwarded-proto")?.split(",")[0].trim() || (/^(localhost|127\.|\[::1\])|\.localhost(:|$)/.test(host) ? "http" : "https");
   return `${proto}://${host}`;
 }
 
 /** IP aproximada solo para limitar intentos; no se guarda. */
-export function claveCliente(): string {
-  const h = headers();
+export async function claveCliente(): Promise<string> {
+  const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "desconocida";
 }

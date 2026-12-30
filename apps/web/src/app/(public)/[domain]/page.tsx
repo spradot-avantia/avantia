@@ -21,7 +21,8 @@ async function cargar(domain: string) {
   return getSitioAcademia(tenant.id);
 }
 
-export async function generateMetadata({ params }: { params: { domain: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ domain: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const sitio = await cargar(params.domain);
   if (!sitio) return {};
   const titulo = sitio.publicado?.titulo ?? sitio.academia.nombre;
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: { params: { domain: string } 
 }
 
 /** Inicio de la academia: su página publicada o, si aún no la publica, sus cursos. */
-export default async function SitioAcademiaPage({ params }: { params: { domain: string } }) {
+export default async function SitioAcademiaPage(props: { params: Promise<{ domain: string }> }) {
+  const params = await props.params;
   const sitio = await cargar(params.domain);
   if (!sitio) notFound();
 

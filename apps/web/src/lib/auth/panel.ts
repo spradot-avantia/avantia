@@ -31,11 +31,11 @@ export function urlPanel(): string {
   return (process.env.NEXT_PUBLIC_PANEL_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 }
 
-export function hostActual(): string {
-  return headers().get("host")?.split(":")[0] ?? "";
+export async function hostActual(): Promise<string> {
+  return (await headers()).get("host")?.split(":")[0] ?? "";
 }
 
 /** Ruta pedida (la fija middleware en host de panel, pisando cualquier valor del cliente). */
-export function rutaActual(): string {
-  return headers().get("x-av-pathname") ?? "/";
+export async function rutaActual(): Promise<string> {
+  return (await headers()).get("x-av-pathname") ?? "/";
 }

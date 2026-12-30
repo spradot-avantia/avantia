@@ -10,7 +10,14 @@ import { enviarCorreo, escaparHtml } from "../email/resend";
 import { esDespliegueDePreview } from "../seo";
 import { esStaff } from "../staff";
 import { supabaseAdmin } from "../supabase/admin";
-import { armarDescripcion, postulacionSchema, type EstadoPostulacion } from "./validacion";
+import {
+  califica,
+  normalizarOrigen,
+  postulacionSchema,
+  resumenPostulacion,
+  type EstadoPostulacion,
+  type ValoresPostulacion,
+} from "./validacion";
 
 /**
  * Postulación al programa fundador SIN iniciar sesión (ADR 014). El servidor
@@ -31,27 +38,52 @@ function destinatariosAviso(): string[] {
     .filter(Boolean);
 }
 
-function ipCliente(): string {
-  const h = headers();
+async function ipCliente(): Promise<string> {
+  const h = await headers();
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "desconocida";
 }
 
+/** La migración 0028 aún no está aplicada en esta base (columna inexistente). */
+function faltaMigracion(error: { code?: string } | null): boolean {
+  return error?.code === "42703" || error?.code === "PGRST204";
+}
+
 export async function enviarPostulacionAction(_prev: EstadoPostulacion, fd: FormData): Promise<EstadoPostulacion> {
-  const valores = {
-    nombre: fd.get("nombre")?.toString() ?? "",
-    email: fd.get("email")?.toString() ?? "",
-    ensena: fd.get("ensena")?.toString() ?? "",
-    publico: fd.get("publico")?.toString() ?? "",
+  const texto = (k: string) => fd.get(k)?.toString() ?? "";
+  const valores: ValoresPostulacion = {
+    nombre: texto("nombre"),
+    email: texto("email"),
+    dedicacion: texto("dedicacion"),
+    ensenas: texto("ensenas"),
+    alumnos: texto("alumnos"),
+    publicar: texto("publicar"),
+    horas: texto("horas"),
+    perfil: texto("perfil"),
   };
   // Campo trampa: las personas no lo ven; los bots lo llenan. Se responde "ok" sin guardar.
-  if ((fd.get("sitio")?.toString() ?? "") !== "") return { ok: true };
+  if (texto("sitio") !== "") return { ok: true };
 
   const parsed = postulacionSchema.safeParse(valores);
   if (!parsed.success) return { errores: erroresPorCampo(parsed.error), valores };
-  const { nombre, email } = parsed.data;
-  const descripcion = armarDescripcion(parsed.data.ensena, parsed.data.publico);
+  const d = parsed.data;
+  const { nombre, email } = d;
+  // El origen y "califica" los decide el servidor: nunca se confía en lo que mande el navegador.
+  const origen = normalizarOrigen(texto("origen"));
+  const fila = {
+    nombre,
+    descripcion: d.ensenas,
+    url: d.perfil,
+    dedicacion: d.dedicacion,
+    tiene_alumnos: d.alumnos,
+    publicar_en: d.publicar,
+    horas_semana: d.horas,
+    origen,
+    califica: califica(d),
+  };
+  // Sin la migración 0028 se guarda igual, con las respuestas resumidas en la descripción.
+  const filaAntigua = { nombre, descripcion: resumenPostulacion(d, origen).slice(0, 600), url: d.perfil };
 
-  if (!limitePorIp.permitir(ipCliente()) || !limitePorCorreo.permitir(email)) return { mensaje: MSG_LIMITE, valores };
+  if (!limitePorIp.permitir(await ipCliente()) || !limitePorCorreo.permitir(email)) return { mensaje: MSG_LIMITE, valores };
 
   const { data: existente, error: errLectura } = await supabaseAdmin
     .from("postulaciones")
@@ -66,12 +98,17 @@ export async function enviarPostulacionAction(_prev: EstadoPostulacion, fd: Form
   // Misma respuesta si ya existía: no se revela si un correo ya postuló.
   if (existente) {
     if (existente.estado === "nueva") {
-      await supabaseAdmin.from("postulaciones").update({ nombre, descripcion }).eq("id", existente.id);
+      const { error } = await supabaseAdmin.from("postulaciones").update(fila).eq("id", existente.id);
+      if (faltaMigracion(error)) await supabaseAdmin.from("postulaciones").update(filaAntigua).eq("id", existente.id);
     }
     return { ok: true };
   }
 
-  const { error } = await supabaseAdmin.from("postulaciones").insert({ email, nombre, descripcion });
+  let { error } = await supabaseAdmin.from("postulaciones").insert({ email, ...fila });
+  if (faltaMigracion(error)) {
+    console.warn("[postulacion] falta la migración 0028: se guarda sin columnas nuevas");
+    ({ error } = await supabaseAdmin.from("postulaciones").insert({ email, ...filaAntigua }));
+  }
   if (error) {
     console.error("[postulacion] guardar", error.code ?? error.message);
     return { mensaje: MSG_GENERICO, valores };
@@ -79,12 +116,17 @@ export async function enviarPostulacionAction(_prev: EstadoPostulacion, fd: Form
 
   const para = destinatariosAviso();
   if (para.length === 0) return { ok: true };
+  const resumen = resumenPostulacion(d, origen);
+  const perfilTxt = d.perfil ? `\nPerfil: ${d.perfil}` : "";
   await enviarCorreo({
     to: para,
     replyTo: email,
-    subject: `Nueva postulación: ${nombre}`,
-    text: `${nombre} <${email}>\n\n${descripcion}\n\nRevisar: ${urlPanel()}/admin/postulaciones`,
-    html: `<p><b>${escaparHtml(nombre)}</b> &lt;${escaparHtml(email)}&gt;</p><p>${escaparHtml(descripcion).replace(/\n/g, "<br>")}</p><p><a href="${urlPanel()}/admin/postulaciones">Ver en el panel</a></p>`,
+    subject: `Nueva postulación${fila.califica ? "" : " (no califica)"}: ${nombre}`,
+    text: `${nombre} <${email}>\n\n${resumen.replace(/ · /g, "\n")}${perfilTxt}\n\nRevisar: ${urlPanel()}/admin/postulaciones`,
+    html: `<p><b>${escaparHtml(nombre)}</b> &lt;${escaparHtml(email)}&gt;</p><p>${resumen
+      .split(" · ")
+      .map(escaparHtml)
+      .join("<br>")}</p>${d.perfil ? `<p>Perfil (sin verificar): ${escaparHtml(d.perfil)}</p>` : ""}<p><a href="${urlPanel()}/admin/postulaciones">Ver en el panel</a></p>`,
   });
   return { ok: true };
 }

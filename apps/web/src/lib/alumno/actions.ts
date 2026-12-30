@@ -30,9 +30,13 @@ const destino = (ruta: string): EstadoForm => ({ ok: true, irA: ruta });
 
 const txt = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
 
+/** Si falla, devuelve lo escrito para rellenar el formulario (React 19 lo vacía al enviarlo). */
+const conValores = (r: EstadoForm, fd: FormData, campos: string[]): EstadoForm =>
+  r.ok ? r : { ...r, valores: Object.fromEntries(campos.map((k) => [k, txt(fd, k)])) };
+
 export async function registrarAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const origen = txt(fd, "origen") === "anuncio" ? "anuncio" : "pagina";
-  return registrarAlumno({
+  const r = await registrarAlumno({
     nombre: txt(fd, "nombre"),
     email: txt(fd, "email"),
     password: txt(fd, "password"),
@@ -41,15 +45,16 @@ export async function registrarAction(_: EstadoForm, fd: FormData): Promise<Esta
     origen,
     campana: limpiarCampana(txt(fd, "campana")),
   });
+  return conValores(r, fd, ["nombre", "email", "terminos"]);
 }
 
 export async function ingresarAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
   const r = await ingresarAlumno({ email: txt(fd, "email"), password: txt(fd, "password") });
-  return r.ok ? destino(sanitizarNextAlumno(txt(fd, "next"))) : r;
+  return r.ok ? destino(sanitizarNextAlumno(txt(fd, "next"))) : conValores(r, fd, ["email"]);
 }
 
 export async function actualizarNombreAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  return actualizarNombre({ nombre: txt(fd, "nombre") });
+  return conValores(await actualizarNombre({ nombre: txt(fd, "nombre") }), fd, ["nombre"]);
 }
 
 export async function cambiarContrasenaAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -57,7 +62,7 @@ export async function cambiarContrasenaAction(_: EstadoForm, fd: FormData): Prom
 }
 
 export async function solicitarCambioCorreoAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  return solicitarCambioCorreo({ email: txt(fd, "email"), password: txt(fd, "password") });
+  return conValores(await solicitarCambioCorreo({ email: txt(fd, "email"), password: txt(fd, "password") }), fd, ["email"]);
 }
 
 export async function confirmarCambioCorreoAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -71,7 +76,7 @@ export async function salirAction(): Promise<EstadoForm> {
 }
 
 export async function recuperarAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
-  return pedirRecuperacion(txt(fd, "email"));
+  return conValores(await pedirRecuperacion(txt(fd, "email")), fd, ["email"]);
 }
 
 export async function reenviarConfirmacionAction(_: EstadoForm, fd: FormData): Promise<EstadoForm> {
@@ -114,7 +119,7 @@ export async function pagarCursoAction(_: EstadoForm, fd: FormData): Promise<Est
   const alumno = await getAlumnoActual();
   if (!alumno) return destino(`/ingresar?next=${encodeURIComponent(`/curso/${slug}`)}`);
   // Demo local sin TLS (finanzasclaras.cl en http): PAGOS_RETORNO_PROTO=http. Nunca en Vercel.
-  const origen = origenPublico();
+  const origen = await origenPublico();
   const origenUrl = process.env.PAGOS_RETORNO_PROTO === "http" ? origen.replace(/^https:/, "http:") : origen;
   const r = await iniciarPagoCurso(tenant, alumno, slug, { origenUrl, campana: limpiarCampana(txt(fd, "campana")) });
   return r.ok ? destino(r.url) : { ok: false, error: r.error };

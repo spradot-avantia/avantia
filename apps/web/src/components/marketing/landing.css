@@ -31,7 +31,9 @@
 .lp-top {
   position: sticky; top: 0; z-index: 30;
   background: rgba(250, 249, 246, 0.88);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  /* -webkit- primero: con el orden inverso, Turbopack (Next 16) descarta los dos y se pierde el desenfoque. */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--av-line);
 }
 .lp-top__act { display: flex; align-items: center; gap: var(--av-space-2); }
@@ -438,7 +440,10 @@ button.lp-add-row:disabled { color: var(--av-muted); cursor: default; }
 /* ----- Barra fija móvil ----- */
 .lp-sticky {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  background: rgba(250, 249, 246, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: rgba(250, 249, 246, 0.94);
+  /* -webkit- primero: con el orden inverso, Turbopack (Next 16) descarta los dos y se pierde el desenfoque. */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-top: 1px solid var(--av-line); padding: 10px 20px;
   display: flex; align-items: center; justify-content: space-between; gap: var(--av-space-4);
 }
@@ -479,7 +484,7 @@ button.lp-add-row:disabled { color: var(--av-muted); cursor: default; }
   .lp-ex-tag { left: auto; right: 16px; }
   .lp-demo { grid-template-columns: 1.5fr 1fr; gap: var(--av-space-6); align-items: center; }
   .lp-fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--av-space-5); }
-  .lp-future { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lp-future { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 6 ideas: dos filas de 3 */
   .lp-ffoot { flex-direction: row; align-items: center; justify-content: space-between; }
   .lp-fcta { align-items: flex-end; flex: none; }
   .lp-faq-grid { grid-template-columns: 1fr 1.6fr; gap: var(--av-space-7); }
@@ -522,3 +527,13 @@ button.lp-add-row:disabled { color: var(--av-muted); cursor: default; }
   text-decoration: none;
 }
 .lp-foot nav .av-link:hover { color: var(--av-blue-600); }
+/* Barra superior: enlace al blog junto a Ingresar (desde 640 px; en móvil queda en el pie). */
+.lp-top__blog { display: none; align-items: center; min-height: 44px; padding-inline: var(--av-space-2); color: var(--av-ink-2); font-weight: var(--av-fw-medium); font-size: var(--av-fs-sm); }
+.lp-top__blog:hover { color: var(--av-blue-700); }
+@media (min-width: 640px) { .lp-top__blog { display: inline-flex; } }
+
+/* Pie: «© Avantia» bajo el logo y los enlaces en dos filas. */
+.lp-foot__marca { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.lp-foot nav.lp-foot__nav { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.lp-foot__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
+@media (min-width: 900px) { .lp-foot nav.lp-foot__nav { align-items: flex-end; } .lp-foot__fila { justify-content: flex-end; } }

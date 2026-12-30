@@ -17,4 +17,4 @@ export function esDespliegueDePreview(vercelEnv: string | undefined = process.en
 
 export const SITE_NAME = "Avantia";
 export const SITE_DESCRIPTION =
-  "Sube tus cursos, recibe los pagos de tus alumnos y entrégales una experiencia con tu marca. Programa fundador: 5 cupos, 30 días gratis, sin tarjeta.";
+  "Postula gratis al programa fundador de Avantia: tu academia online con tu marca, sin tarjeta.";

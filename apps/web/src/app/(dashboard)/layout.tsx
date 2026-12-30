@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,13 +12,20 @@ import { esStaff } from "../../lib/staff";
 
 export const dynamic = "force-dynamic";
 
+// Panel instalable en el celular para recibir los avisos push (ADR 049). Solo el panel: el sitio
+// de cada academia no enlaza este manifest (nunca marca Avantia dentro de una academia).
+export const metadata: Metadata = {
+  manifest: "/panel.webmanifest",
+  appleWebApp: { capable: true, title: "Mi academia", statusBarStyle: "default" },
+};
+
 export default async function DashboardLayout({
   children,
 }: {
   children: ReactNode;
 }) {
   const usuario = await getUsuarioActual();
-  const ruta = rutaActual();
+  const ruta = await rutaActual();
   // Sin sesion: al login (el demo sin sesion solo existe con ALLOW_DEMO_TENANT=true).
   if (!usuario && !demoPermitido()) {
     redirect(`/login?next=${encodeURIComponent(ruta)}`);
@@ -34,7 +42,7 @@ export default async function DashboardLayout({
       tenant={tenant}
       mostrarAdmin={staff}
       usuarioEmail={usuario?.email ?? null}
-      menuPlegado={cookies().get(COOKIE_MENU)?.value !== "abierto"}
+      menuPlegado={(await cookies()).get(COOKIE_MENU)?.value !== "abierto"}
     >
       {children}
     </AppShell>

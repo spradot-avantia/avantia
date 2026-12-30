@@ -11,7 +11,7 @@ export interface UsuarioActual {
 /** Usuario de la sesión (valida el JWT contra Supabase Auth con getUser). Null si no hay. */
 export const getUsuarioActual = cache(async (): Promise<UsuarioActual | null> => {
   try {
-    const { data } = await createSupabaseServerClient().auth.getUser();
+    const { data } = await (await createSupabaseServerClient()).auth.getUser();
     if (!data.user) return null;
     const meta = data.user.user_metadata ?? {};
     const nombre = [meta.full_name, meta.name, meta.nombre].find((v) => typeof v === "string" && v.trim());

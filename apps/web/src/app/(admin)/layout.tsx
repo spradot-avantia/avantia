@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const usuario = await getUsuarioActual();
-  if (!usuario) redirect(`/login?next=${encodeURIComponent(rutaActual())}`);
+  if (!usuario) redirect(`/login?next=${encodeURIComponent(await rutaActual())}`);
   if (!(await esStaff())) {
     return (
       <main className="av-scope" style={{ padding: "var(--av-space-6) var(--av-space-4)" }}>

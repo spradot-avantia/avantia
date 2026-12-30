@@ -1,4 +1,4 @@
-/** Estado que devuelven las Server Actions de auth a los formularios (useFormState). */
+/** Estado que devuelven las Server Actions de auth a los formularios (useActionState). */
 export interface EstadoForm {
   ok?: boolean;
   /** Mensaje general (error o aviso). */

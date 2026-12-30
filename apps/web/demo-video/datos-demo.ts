@@ -9,9 +9,24 @@ if (!URL_DB?.includes("kdvquarwgawaozyzllmd")) {
   throw new Error("El video demo solo corre contra Supabase dev (kdvquarwgawaozyzllmd).");
 }
 
-export const PANEL = "https://www.dev.goavantia.com";
+export const PANEL = process.env.DEMO_PANEL ?? "https://www.dev.goavantia.com";
 export const SUBDOMINIO = "finanzasclaras";
-export const ACADEMIA = `https://${SUBDOMINIO}.dev.goavantia.com`;
+/**
+ * Dominio propio de la academia (custom_domain). Con DEMO_DOMINIO=finanzasclaras.cl el sitio del
+ * alumno se sirve en local (`next start` + `demo-video/proxy-https.mjs`) y Chromium resuelve ese
+ * dominio a la máquina (ver playwright.demo.config.ts): la URL del video es la real, no un rótulo.
+ * Sin DEMO_DOMINIO se usa el subdominio de Preview.
+ */
+export const DOMINIO_PROPIO = process.env.DEMO_DOMINIO ?? null;
+export const ACADEMIA = DOMINIO_PROPIO ? `https://${DOMINIO_PROPIO}` : `https://${SUBDOMINIO}.dev.goavantia.com`;
+/** Segundos que Matías estudia la lección (tiempo activo real que ve la creadora). */
+export const ESTUDIO_SEG = Number(process.env.DEMO_ESTUDIO_SEG ?? 120);
+
+/** Asigna el dominio propio a la academia recién creada (equivale a guardarlo en Configuración › Dominio). */
+export async function asignarDominioPropio(tenantId: string) {
+  if (!DOMINIO_PROPIO) return;
+  await rest("tenants", { method: "PATCH", query: `id=eq.${tenantId}&subdomain=eq.${SUBDOMINIO}`, body: { custom_domain: DOMINIO_PROPIO } });
+}
 export const VIDEO_LECCION = "https://drive.google.com/file/d/1J5-VDCgOp4mygos9VDuR2qXbAqQ9c9Aj/view?usp=sharing";
 export const PRECIO = "19990";
 
@@ -96,6 +111,11 @@ export async function completarModulosRestantes(tenantId: string, cursoId: strin
   }
 }
 
+/** Borra al alumno de la demo (y en cascada su inscripción y progreso) para poder grabar la escena 3 sola. */
+export async function borrarAlumno(tenantId: string, correo: string) {
+  await rest("alumnos", { method: "DELETE", query: `tenant_id=eq.${tenantId}&correo=eq.${correo}` });
+}
+
 /** Confirma el correo del alumno con un token conocido; devuelve la URL de confirmación. */
 export async function urlConfirmacion(tenantId: string, correo: string): Promise<string> {
   const al = await rest("alumnos", { query: `select=id&tenant_id=eq.${tenantId}&correo=eq.${correo}` });
@@ -151,6 +171,12 @@ export async function sembrarAlumnosDeFondo(tenantId: string, cursoId: string) {
       const fecha = hace(f.dias, 8 - k * 2);
       await rest("progreso", { method: "POST", body: { tenant_id: tenantId, curso_id: cursoId, leccion_id: l.id, alumno_id: alumnoId, completada_at: fecha, ultimo_acceso_at: fecha } });
       await rest("eventos", { method: "POST", body: { tenant_id: tenantId, curso_id: cursoId, alumno_id: alumnoId, tipo: "leccion_completada", entidad_tipo: "leccion", entidad_id: l.id, created_at: fecha } });
+      // Tiempo activo de estudio (B-55): 6–10 min por lección, para que haya una mediana de la clase
+      // contra la cual se vea a Matías «avanzar rápido sin dominar».
+      await rest("sesiones_leccion", {
+        method: "POST",
+        body: { tenant_id: tenantId, curso_id: cursoId, leccion_id: l.id, alumno_id: alumnoId, visita_id: randomUUID(), activo_seg: 360 + ((i * 53 + k * 31) % 240), created_at: fecha },
+      });
     }
     for (const [k, acierto] of f.aciertos.entries()) {
       const p = pregs.data[k];

@@ -7,7 +7,8 @@ import { clasesDeCurso } from "../../../../../../../lib/alumno/tareas";
 export const metadata: Metadata = { title: "Clases en vivo" };
 export const dynamic = "force-dynamic";
 
-export default async function ClasesPage({ params }: { params: { cursoId: string } }) {
+export default async function ClasesPage(props: { params: Promise<{ cursoId: string }> }) {
+  const params = await props.params;
   const { tenant, curso } = await exigirCursoActivo(params.cursoId, `/aprender/${params.cursoId}/clases`);
   const clases = await clasesDeCurso(tenant.id, curso.id);
   return (

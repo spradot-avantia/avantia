@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 type Busqueda = { curso?: string; origen?: string; campana?: string; email?: string };
 
-export default async function RegistroPage({ searchParams }: { searchParams: Busqueda }) {
+export default async function RegistroPage(props: { searchParams: Promise<Busqueda> }) {
+  const searchParams = await props.searchParams;
   const [tenant, alumno] = await Promise.all([getTenantPublico(), getAlumnoActual()]);
   if (alumno) redirect("/mis-cursos");
 

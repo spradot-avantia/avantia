@@ -5,6 +5,7 @@ import { ConfiguracionAcademia, type ItemConfig } from "../../../components/crea
 import { CopiarEnlace } from "../../../components/creador/inicio/CopiarEnlace";
 import { CursosResumen, type CursoConCompletitud } from "../../../components/creador/inicio/CursosResumen";
 import { ActividadReciente } from "../../../components/creador/inicio/ActividadReciente";
+import { AvisosPush } from "../../../components/creador/inicio/AvisosPush";
 import { NecesitanAyuda, TemasDificiles } from "../../../components/creador/inicio/Atencion";
 import { Kpis } from "../../../components/creador/inicio/Kpis";
 import "../../../components/creador/inicio/inicio.css";
@@ -18,6 +19,7 @@ import {
   necesitanAyuda,
 } from "../../../lib/creador/actividadReglas";
 import { completitudCurso } from "../../../lib/creador/completitud";
+import { academiasPiloto } from "../../../lib/notificaciones/resumenReglas";
 import { getCurso, listarCursos } from "../../../lib/creador/cursos";
 import { listarEstudiantes } from "../../../lib/creador/estudiantes";
 import { listarInscripciones } from "../../../lib/creador/inscripciones";
@@ -209,6 +211,9 @@ export default async function InicioPage() {
   ];
 
   const hayPublicados = publicados.length > 0;
+  // Avisos push del resumen diario: solo academias del piloto y con clave VAPID (ADR 049).
+  const clavePush = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const conAvisos = !!clavePush && academiasPiloto(process.env.RESUMEN_DIARIO_ACADEMIAS).includes(tenant.slug);
 
   return (
     <div className="ci-stack">
@@ -273,8 +278,9 @@ export default async function InicioPage() {
               <ActividadReciente grupos={agruparPorAlumno(actividad)} ahora={ahora} />
             </div>
           )}
-          <div className="ci-inicio__conf">
+          <div className="ci-inicio__conf ci-stack">
             <ConfiguracionAcademia items={config} />
+            {conAvisos && <AvisosPush clavePublica={clavePush} />}
           </div>
         </div>
       </div>

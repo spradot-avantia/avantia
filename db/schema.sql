@@ -888,6 +888,34 @@ alter table postulaciones drop constraint if exists postulaciones_descripcion_ch
 alter table postulaciones add constraint postulaciones_descripcion_check
   check (descripcion is null or char_length(descripcion) <= 600);
 
+-- 0028: filtro y origen del formulario de postulación (Q1 2027).
+alter table postulaciones add column if not exists dedicacion text;
+alter table postulaciones add column if not exists tiene_alumnos text;
+alter table postulaciones add column if not exists publicar_en text;
+alter table postulaciones add column if not exists horas_semana text;
+alter table postulaciones add column if not exists origen text not null default 'directo';
+alter table postulaciones add column if not exists califica boolean;
+
+alter table postulaciones drop constraint if exists postulaciones_dedicacion_check;
+alter table postulaciones add constraint postulaciones_dedicacion_check
+  check (dedicacion is null or dedicacion in ('vende_online', 'clases_presenciales', 'consultor_coach', 'otro'));
+alter table postulaciones drop constraint if exists postulaciones_tiene_alumnos_check;
+alter table postulaciones add constraint postulaciones_tiene_alumnos_check
+  check (tiene_alumnos is null or tiene_alumnos in ('tiene_alumnos', 'tiene_contenido', 'idea'));
+alter table postulaciones drop constraint if exists postulaciones_publicar_en_check;
+alter table postulaciones add constraint postulaciones_publicar_en_check
+  check (publicar_en is null or publicar_en in ('2_semanas', '30_dias', '2_3_meses', 'no_se'));
+alter table postulaciones drop constraint if exists postulaciones_horas_semana_check;
+alter table postulaciones add constraint postulaciones_horas_semana_check
+  check (horas_semana is null or horas_semana in ('menos_2', '2_4', '5_mas'));
+alter table postulaciones drop constraint if exists postulaciones_origen_check;
+alter table postulaciones add constraint postulaciones_origen_check
+  check (origen ~ '^[A-Za-z0-9-]{1,12}$' or origen = 'directo');
+
+-- Para contar postulaciones por celda del experimento (A-M2, B-M3…).
+create index if not exists postulaciones_origen_created_idx on postulaciones (origen, created_at desc);
+
+
 -- Una postulacion por correo (sin distinguir mayusculas).
 create unique index if not exists postulaciones_email_key on postulaciones (lower(email));
 
@@ -1733,3 +1761,55 @@ alter default privileges for role postgres in schema public
 -- registra una sola vez por academia. Índice completo (no parcial) para ON CONFLICT de PostgREST.
 create unique index if not exists pagos_tenant_referencia_uidx
   on pagos (tenant_id, referencia_externa);
+
+-- ---------------------------------------------------------------------------
+-- Notificaciones al creador (ADR 049, migración 0027)
+-- ---------------------------------------------------------------------------
+create table if not exists notificaciones_envios (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references tenants(id) on delete cascade,
+  tipo text not null check (tipo in ('resumen_diario')),
+  -- Día local de la academia (America/Santiago en el piloto).
+  fecha date not null,
+  correos integer not null default 0 check (correos >= 0),
+  push integer not null default 0 check (push >= 0),
+  created_at timestamptz not null default now(),
+  unique (tenant_id, tipo, fecha)
+);
+
+alter table notificaciones_envios enable row level security;
+
+drop policy if exists notificaciones_envios_select_por_tenant on notificaciones_envios;
+create policy notificaciones_envios_select_por_tenant on notificaciones_envios
+  for select using (tenant_id = auth_tenant_id());
+
+revoke all on notificaciones_envios from anon, authenticated;
+grant select on notificaciones_envios to authenticated;
+grant select, insert, update, delete on notificaciones_envios to service_role;
+
+create table if not exists push_suscripciones (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references tenants(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  endpoint text not null unique check (char_length(endpoint) between 10 and 1000 and endpoint like 'https://%'),
+  p256dh text not null check (char_length(p256dh) between 10 and 200),
+  auth text not null check (char_length(auth) between 10 and 100),
+  created_at timestamptz not null default now()
+);
+create index if not exists push_suscripciones_tenant_user_idx on push_suscripciones (tenant_id, user_id);
+
+alter table push_suscripciones enable row level security;
+
+drop policy if exists push_suscripciones_select_propias on push_suscripciones;
+create policy push_suscripciones_select_propias on push_suscripciones
+  for select using (tenant_id = auth_tenant_id() and user_id = auth.uid());
+drop policy if exists push_suscripciones_insert_propias on push_suscripciones;
+create policy push_suscripciones_insert_propias on push_suscripciones
+  for insert with check (tenant_id = auth_tenant_id() and user_id = auth.uid());
+drop policy if exists push_suscripciones_delete_propias on push_suscripciones;
+create policy push_suscripciones_delete_propias on push_suscripciones
+  for delete using (tenant_id = auth_tenant_id() and user_id = auth.uid());
+
+revoke all on push_suscripciones from anon, authenticated;
+grant select, insert, delete on push_suscripciones to authenticated;
+grant select, insert, update, delete on push_suscripciones to service_role;

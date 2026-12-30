@@ -15,7 +15,8 @@ function hace(dias: number | null): string {
   return dias === 1 ? "hace 1 día" : `hace ${dias} días`;
 }
 
-export default async function AdminAnaliticaPage({ searchParams }: { searchParams: { etapa?: string; estancadas?: string } }) {
+export default async function AdminAnaliticaPage(props: { searchParams: Promise<{ etapa?: string; estancadas?: string }> }) {
+  const searchParams = await props.searchParams;
   let d: Awaited<ReturnType<typeof cargarAnaliticaCreadores>>;
   try {
     d = await cargarAnaliticaCreadores();

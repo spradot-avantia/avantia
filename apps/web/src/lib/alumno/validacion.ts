@@ -50,7 +50,6 @@ export const restablecerSchema = z
 export function sanitizarNextAlumno(next: unknown, porDefecto = "/mis-cursos"): string {
   if (typeof next !== "string" || next.length === 0 || next.length > 300) return porDefecto;
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return porDefecto;
-  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f]/.test(next)) return porDefecto;
   if (/^\/(ingresar|registro|recuperar|restablecer|confirmar|confirmar-correo)(\/|\?|$)/.test(next)) return porDefecto;
   return next;

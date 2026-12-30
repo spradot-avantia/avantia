@@ -41,7 +41,7 @@ export function Encuesta({ academia, cursos, direccion }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [guardando, iniciar] = useTransition();
   const titulo = useRef<HTMLHeadingElement>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const primero = useRef(true);
 
   useEffect(() => () => clearTimeout(timer.current), []);

@@ -298,6 +298,24 @@ check("borrar la tarea borra sus entregas y revisiones", (await como("authentica
   return cuenta(c, "select 1 from entregas union all select 1 from revisiones");
 })) === 0);
 
+console.log("\nNotificaciones al creador (0027, ADR 049):");
+const SUB = (k) => [T[k], U[`crea${k}`], `https://push.example/${k}`, "p256dh-clave-larga", "auth-clave-x"];
+const insSub = "insert into push_suscripciones (tenant_id, user_id, endpoint, p256dh, auth) values ($1,$2,$3,$4,$5)";
+for (const k of ["A", "B"]) {
+  await client.query(insSub, SUB(k));
+  await client.query("insert into notificaciones_envios (tenant_id, tipo, fecha) values ($1, 'resumen_diario', current_date)", [T[k]]);
+}
+check("creador A ve solo su suscripcion push", (await como("authenticated", U.creaA, (c) => cuenta(c, "select 1 from push_suscripciones"))) === 1);
+check("creador A registra un dispositivo propio", !(await falla("authenticated", U.creaA, insSub, [T.A, U.creaA, "https://push.example/A2", "p256dh-clave-larga", "auth-clave-x"])));
+check("creador A no registra un dispositivo en B", await falla("authenticated", U.creaA, insSub, [T.B, U.creaA, "https://push.example/A3", "p256dh-clave-larga", "auth-clave-x"]));
+check("creador A no registra un dispositivo a nombre de otro", await falla("authenticated", U.creaA, insSub, [T.A, U.creaB, "https://push.example/A4", "p256dh-clave-larga", "auth-clave-x"]));
+check("creador A no borra la suscripcion de B", (await filasAfectadas("authenticated", U.creaA, "delete from push_suscripciones where tenant_id=$1", [T.B])) === 0);
+check("anon no lee suscripciones push", await falla("anon", null, "select 1 from push_suscripciones"));
+check("endpoint que no es https es rechazado", await fkFalla(insSub, [T.A, U.creaA, "http://push.example/x", "p256dh-clave-larga", "auth-clave-x"]));
+check("creador A ve solo los envios de su academia", (await como("authenticated", U.creaA, (c) => cuenta(c, "select 1 from notificaciones_envios"))) === 1);
+check("creador A no escribe envios", await falla("authenticated", U.creaA, "insert into notificaciones_envios (tenant_id, tipo, fecha) values ($1,'resumen_diario', current_date + 1)", [T.A]));
+check("un resumen por academia y dia", await fkFalla("insert into notificaciones_envios (tenant_id, tipo, fecha) values ($1,'resumen_diario', current_date)", [T.A]));
+
 console.log(`\n${pass} ok, ${fallos.length} fallos`);
 await client.end();
 if (fallos.length) { console.log("Fallos:\n - " + fallos.join("\n - ")); process.exit(1); }

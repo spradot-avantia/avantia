@@ -10,7 +10,11 @@ export const dynamic = "force-dynamic";
 const UUID = /^[0-9a-f-]{36}$/i;
 const SIN_CACHE = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
 
-export async function GET(_req: Request, { params }: { params: { cursoId: string; entregaId: string } }) {
+export async function GET(
+  _req: Request,
+  props: { params: Promise<{ cursoId: string; entregaId: string }> }
+) {
+  const params = await props.params;
   const noEncontrada = () => new NextResponse("Entrega no encontrada.", { status: 404, headers: SIN_CACHE });
   if (!UUID.test(params.cursoId) || !UUID.test(params.entregaId)) return noEncontrada();
 

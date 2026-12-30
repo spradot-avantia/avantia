@@ -3,7 +3,8 @@ import { FormOlvide } from "../../../components/creador/auth/FormulariosAuth";
 
 export const metadata: Metadata = { title: "Recuperar contraseña | Avantia" };
 
-export default function OlvidePage({ searchParams }: { searchParams: { error?: string } }) {
+export default async function OlvidePage(props: { searchParams: Promise<{ error?: string }> }) {
+  const searchParams = await props.searchParams;
   const aviso =
     searchParams.error === "enlace_invalido" ? "El enlace venció o ya se usó. Pide uno nuevo con tu correo." : null;
   return (

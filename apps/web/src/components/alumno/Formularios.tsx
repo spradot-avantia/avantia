@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import {
   confirmarAction,
   confirmarCambioCorreoAction,
@@ -92,7 +92,7 @@ export function FormRegistro({
   campana?: string;
   emailInicial?: string;
 }) {
-  const [estado, accion] = useFormState(registrarAction, VACIO);
+  const [estado, accion] = useActionState(registrarAction, VACIO);
   const [clave, setClave] = useState("");
   const ev = evaluarContrasena(clave);
   const c = estado.campos ?? {};
@@ -118,7 +118,7 @@ export function FormRegistro({
       {campana && <input type="hidden" name="campana" value={campana} />}
       <Resultado estado={estado} />
       <Campo id="nombre" label="Nombre y apellido" error={c.nombre}>
-        <input id="nombre" name="nombre" className="al-input" autoComplete="name" required {...aria("nombre", c.nombre)} />
+        <input id="nombre" name="nombre" className="al-input" autoComplete="name" defaultValue={estado.valores?.nombre} required {...aria("nombre", c.nombre)} />
       </Campo>
       <Campo id="email" label="Correo" error={c.email} ayuda={emailInicial ? "Usa el mismo correo con el que te invitaron." : undefined}>
         <input
@@ -128,7 +128,7 @@ export function FormRegistro({
           inputMode="email"
           autoComplete="email"
           className="al-input"
-          defaultValue={emailInicial}
+          defaultValue={estado.valores?.email ?? emailInicial}
           required
           {...aria("email", c.email, !!emailInicial)}
         />
@@ -153,7 +153,7 @@ export function FormRegistro({
       </Campo>
       <div className="al-field">
         <label className="al-check">
-          <input type="checkbox" name="terminos" {...aria("terminos", c.terminos)} />
+          <input type="checkbox" name="terminos" defaultChecked={estado.valores?.terminos === "on"} {...aria("terminos", c.terminos)} />
           <span>
             Acepto los <a href="/terminos" target="_blank" rel="noopener noreferrer">términos</a> y la <a href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>.
           </span>
@@ -173,7 +173,7 @@ export function FormRegistro({
 }
 
 export function FormReenviar({ correo }: { correo: string }) {
-  const [estado, accion] = useFormState(reenviarConfirmacionAction, VACIO);
+  const [estado, accion] = useActionState(reenviarConfirmacionAction, VACIO);
   if (estado.ok) return <p className="al-alert al-alert--ok" role="status">{estado.mensaje}</p>;
   return (
     <form action={accion} className="al-stack">
@@ -185,7 +185,7 @@ export function FormReenviar({ correo }: { correo: string }) {
 }
 
 export function FormIngreso({ next, emailInicial }: { next?: string; emailInicial?: string }) {
-  const [estado, accion] = useFormState(ingresarAction, VACIO);
+  const [estado, accion] = useActionState(ingresarAction, VACIO);
   useIrA(estado);
   const c = estado.campos ?? {};
   return (
@@ -201,7 +201,7 @@ export function FormIngreso({ next, emailInicial }: { next?: string; emailInicia
             inputMode="email"
             autoComplete="email"
             className="al-input"
-            defaultValue={emailInicial}
+            defaultValue={estado.valores?.email ?? emailInicial}
             required
             {...aria("email", c.email)}
           />
@@ -223,14 +223,14 @@ export function FormIngreso({ next, emailInicial }: { next?: string; emailInicia
 }
 
 export function FormRecuperar() {
-  const [estado, accion] = useFormState(recuperarAction, VACIO);
+  const [estado, accion] = useActionState(recuperarAction, VACIO);
   const c = estado.campos ?? {};
   if (estado.ok) return <p className="al-alert al-alert--ok" role="status">{estado.mensaje}</p>;
   return (
     <form action={accion} className="al-form" noValidate>
       <Resultado estado={estado} />
       <Campo id="email" label="Correo de tu cuenta" error={c.email}>
-        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="al-input" required {...aria("email", c.email)} />
+        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" className="al-input" defaultValue={estado.valores?.email} required {...aria("email", c.email)} />
       </Campo>
       <Enviar>Enviarme el enlace</Enviar>
       <p className="al-muted">
@@ -241,7 +241,7 @@ export function FormRecuperar() {
 }
 
 export function FormRestablecer({ token }: { token: string }) {
-  const [estado, accion] = useFormState(restablecerAction, VACIO);
+  const [estado, accion] = useActionState(restablecerAction, VACIO);
   useIrA(estado);
   const c = estado.campos ?? {};
   return (
@@ -261,7 +261,7 @@ export function FormRestablecer({ token }: { token: string }) {
 
 /** El enlace del correo solo muestra el botón: confirmar es un POST (los escáneres de correo no lo consumen). */
 export function FormConfirmar({ token }: { token: string }) {
-  const [estado, accion] = useFormState(confirmarAction, VACIO);
+  const [estado, accion] = useActionState(confirmarAction, VACIO);
   useIrA(estado);
   return (
     <form action={accion} className="al-form">
@@ -279,7 +279,7 @@ export function FormConfirmar({ token }: { token: string }) {
 
 /** El enlace del correo nuevo solo muestra el botón: confirmar es un POST (los escáneres no lo consumen). */
 export function FormConfirmarCorreo({ token }: { token: string }) {
-  const [estado, accion] = useFormState(confirmarCambioCorreoAction, VACIO);
+  const [estado, accion] = useActionState(confirmarCambioCorreoAction, VACIO);
   useIrA(estado);
   return (
     <form action={accion} className="al-form">

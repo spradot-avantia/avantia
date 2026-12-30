@@ -9,13 +9,14 @@ export const metadata = { title: "Editar módulo" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Pantalla de un módulo (ADR 029): el módulo debe pertenecer al curso del tenant de la sesión. */
-export default async function EditarModuloPage({
-  params,
-  searchParams,
-}: {
-  params: { cursoId: string; moduloId: string };
-  searchParams: { leccion?: string };
-}) {
+export default async function EditarModuloPage(
+  props: {
+    params: Promise<{ cursoId: string; moduloId: string }>;
+    searchParams: Promise<{ leccion?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   if (!UUID.test(params.moduloId)) notFound();
   const carga = await cargarCursoParaEditor(params.cursoId);
 

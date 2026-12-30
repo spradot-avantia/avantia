@@ -49,9 +49,15 @@ function mapTenant(r: any): TenantCreador {
   };
 }
 
+/**
+ * Tenant y cliente para los cargadores. Sin sesión solo lo arma el resumen diario (ADR 049),
+ * que recorre las academias del piloto; los cargadores igual filtran por `tenant.id`.
+ */
+export type ContextoDatos = Pick<CreadorContext, "tenant" | "db">;
+
 /** Devuelve el contexto o null si no hay tenant (sin sesion y sin DEMO_TENANT_SLUG valido). */
 export const getCreadorContext = cache(async (): Promise<CreadorContext | null> => {
-  const supabase = createSupabaseServerClient();
+  const supabase = await createSupabaseServerClient();
   // getUsuarioActual esta cacheado por request: el layout y las paginas
   // comparten UNA sola llamada de red a Supabase Auth.
   const usuario = await getUsuarioActual();

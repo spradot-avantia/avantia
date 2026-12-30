@@ -7,7 +7,7 @@ import { sanitizarNext } from "../../../lib/auth/validacion";
 
 export const metadata: Metadata = { title: "Ingresar | Avantia" };
 
-type Params = { searchParams: { next?: string; error?: string; aviso?: string } };
+type Params = { searchParams: Promise<{ next?: string; error?: string; aviso?: string }> };
 
 const AVISOS: Record<string, string> = {
   enlace_invalido: "El enlace venció o ya se usó. Ingresa con tu contraseña o pide un enlace nuevo.",
@@ -15,7 +15,8 @@ const AVISOS: Record<string, string> = {
   google: "No pudimos ingresar con Google. Inténtalo de nuevo o usa tu correo y contraseña.",
 };
 
-export default async function LoginPage({ searchParams }: Params) {
+export default async function LoginPage(props: Params) {
+  const searchParams = await props.searchParams;
   const next = sanitizarNext(searchParams.next);
   if (await getUsuarioActual()) redirect(next);
 

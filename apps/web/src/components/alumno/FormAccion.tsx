@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, type ReactNode } from "react";
 import type { EstadoForm } from "../../lib/alumno/cuentas";
 import "./alumno.css";
 
@@ -19,7 +18,7 @@ export function FormAccion({
   children: ReactNode;
   className?: string;
 }) {
-  const [estado, accion] = useFormState(action, {} as EstadoForm);
+  const [estado, accion] = useActionState(action, {} as EstadoForm);
   useEffect(() => {
     if (estado.ok && estado.irA) window.location.assign(estado.irA);
   }, [estado]);

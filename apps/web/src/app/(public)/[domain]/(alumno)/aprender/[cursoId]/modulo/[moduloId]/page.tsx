@@ -32,7 +32,8 @@ function detalleFila(f: FilaLeccion): string {
 }
 
 /** Pantalla de un módulo para el alumno (ADR 032, F1): presentación, qué aprenderá y sus lecciones. */
-export default async function ModuloAlumnoPage({ params }: { params: { cursoId: string; moduloId: string } }) {
+export default async function ModuloAlumnoPage(props: { params: Promise<{ cursoId: string; moduloId: string }> }) {
+  const params = await props.params;
   const { tenant, alumno, curso, completadas } = await exigirCursoActivo(
     params.cursoId,
     `/aprender/${params.cursoId}/modulo/${params.moduloId}`,

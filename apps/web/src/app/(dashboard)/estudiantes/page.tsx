@@ -13,7 +13,10 @@ import { getCurrentTenant } from "../../../lib/creador/tenantActual";
 
 export const dynamic = "force-dynamic";
 
-export default async function EstudiantesPage({ searchParams }: { searchParams: { curso?: string; ver?: string; alumno?: string } }) {
+export default async function EstudiantesPage(
+  props: { searchParams: Promise<{ curso?: string; ver?: string; alumno?: string }> }
+) {
+  const searchParams = await props.searchParams;
   let opciones: CursoOpcion[];
   let filas: FilaEstudiante[];
   let inscripciones: FilaInscripcion[];

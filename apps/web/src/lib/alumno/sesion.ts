@@ -29,7 +29,7 @@ export async function crearSesion(tenantId: string, alumnoId: string): Promise<v
     expira_at: expira.toISOString(),
   });
   if (error) throw new Error("No se pudo crear la sesión del alumno");
-  cookies().set(COOKIE_ALUMNO, token, {
+  (await cookies()).set(COOKIE_ALUMNO, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -40,7 +40,7 @@ export async function crearSesion(tenantId: string, alumnoId: string): Promise<v
 
 /** Alumno con sesión válida EN ESTA academia, o null. Una consulta por request. */
 export const getAlumnoActual = cache(async (): Promise<AlumnoSesion | null> => {
-  const token = cookies().get(COOKIE_ALUMNO)?.value;
+  const token = (await cookies()).get(COOKIE_ALUMNO)?.value;
   if (!token) return null;
   const tenant = await getTenantPublico();
   if (!tenant) return null;
@@ -65,7 +65,7 @@ export const getAlumnoActual = cache(async (): Promise<AlumnoSesion | null> => {
 });
 
 export async function cerrarSesion(): Promise<void> {
-  const token = cookies().get(COOKIE_ALUMNO)?.value;
+  const token = (await cookies()).get(COOKIE_ALUMNO)?.value;
   const tenant = await getTenantPublico();
   if (token && tenant) {
     await supabaseAdmin
@@ -75,5 +75,5 @@ export async function cerrarSesion(): Promise<void> {
       .eq("tipo", "sesion")
       .eq("token_hash", hashToken(token));
   }
-  cookies().delete(COOKIE_ALUMNO);
+  (await cookies()).delete(COOKIE_ALUMNO);
 }

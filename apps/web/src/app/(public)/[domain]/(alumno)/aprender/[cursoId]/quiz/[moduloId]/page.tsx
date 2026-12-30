@@ -9,7 +9,8 @@ import { quizDelModulo, UMBRAL_DOMINADO } from "../../../../../../../../lib/alum
 export const metadata: Metadata = { title: "Quiz de repaso" };
 export const dynamic = "force-dynamic";
 
-export default async function QuizPage({ params }: { params: { cursoId: string; moduloId: string } }) {
+export default async function QuizPage(props: { params: Promise<{ cursoId: string; moduloId: string }> }) {
+  const params = await props.params;
   const { tenant, curso, completadas } = await exigirCursoActivo(params.cursoId, `/aprender/${params.cursoId}/quiz/${params.moduloId}`);
   const mod = curso.modulos.find((m) => m.id === params.moduloId);
   if (!mod) notFound();

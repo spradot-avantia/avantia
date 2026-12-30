@@ -13,8 +13,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Layout sin menú para las pantallas de acceso. La sesión del creador vive solo
 // en el host del panel (ADR 003): en cualquier otro host se redirige allí.
-export default function AuthLayout({ children }: { children: ReactNode }) {
-  if (!hostEsPanel(hostActual())) redirect(`${urlPanel()}/login`);
+export default async function AuthLayout({ children }: { children: ReactNode }) {
+  if (!hostEsPanel(await hostActual())) redirect(`${urlPanel()}/login`);
   return (
     <div className="av-scope au-wrap">
       <Image src="/brand/avantia-mark.png" alt="avantia" width={581} height={364} style={{ height: 36, width: "auto" }} priority />

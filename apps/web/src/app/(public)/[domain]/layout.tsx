@@ -10,13 +10,18 @@ import { TenantProvider } from "../../../lib/tenantContext";
 // ni loading state — esa es la ganancia de SEO frente a Node + React puro.
 // El encabezado de la academia lo pone cada página: la página de inicio usa
 // el del template elegido (ADR 021).
-export default async function PublicLayout({
-  children,
-  params,
-}: {
-  children: ReactNode;
-  params: { domain: string };
-}) {
+export default async function PublicLayout(
+  props: {
+    children: ReactNode;
+    params: Promise<{ domain: string }>;
+  }
+) {
+  const params = await props.params;
+
+  const {
+    children
+  } = props;
+
   const tenant = await resolveTenantByHostname(params.domain);
 
   if (!tenant) {

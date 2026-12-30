@@ -7,7 +7,8 @@ import { sanitizarNextAlumno } from "../../../../../lib/alumno/validacion";
 export const metadata: Metadata = { title: "Ingresar" };
 export const dynamic = "force-dynamic";
 
-export default async function IngresarPage({ searchParams }: { searchParams: { next?: string; email?: string } }) {
+export default async function IngresarPage(props: { searchParams: Promise<{ next?: string; email?: string }> }) {
+  const searchParams = await props.searchParams;
   const next = sanitizarNextAlumno(searchParams.next);
   if (await getAlumnoActual()) redirect(next);
   const email = typeof searchParams.email === "string" && searchParams.email.length <= 254 ? searchParams.email : undefined;

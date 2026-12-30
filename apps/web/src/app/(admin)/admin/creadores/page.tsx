@@ -18,7 +18,8 @@ const POR_PAGINA = 200;
 
 // Cuentas de creadores (Supabase Auth) con su academia y el estado de su postulación.
 // Solo staff (layout). Las cuentas del equipo se muestran pero no se pueden suspender.
-export default async function AdminCreadoresPage({ searchParams }: { searchParams: { aviso?: string } }) {
+export default async function AdminCreadoresPage(props: { searchParams: Promise<{ aviso?: string }> }) {
+  const searchParams = await props.searchParams;
   const [{ data: lista, error }, { data: membresias }, { data: tenants }, { data: postulaciones }, { data: staff }, yo] = await Promise.all([
     supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: POR_PAGINA }),
     supabaseAdmin.from("membresias").select("user_id, tenant_id"),

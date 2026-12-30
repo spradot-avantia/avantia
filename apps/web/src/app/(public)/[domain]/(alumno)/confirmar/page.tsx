@@ -4,7 +4,8 @@ import { FormConfirmar } from "../../../../../components/alumno/Formularios";
 
 export const metadata: Metadata = { title: "Confirmar correo", robots: { index: false } };
 
-export default function ConfirmarPage({ searchParams }: { searchParams: { token?: string } }) {
+export default async function ConfirmarPage(props: { searchParams: Promise<{ token?: string }> }) {
+  const searchParams = await props.searchParams;
   const token = typeof searchParams.token === "string" ? searchParams.token.slice(0, 200) : "";
   return (
     <div className="al-main--estrecho al-stack" style={{ width: "100%", margin: "0 auto" }}>
