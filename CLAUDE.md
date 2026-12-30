@@ -10,7 +10,23 @@ Idioma: documentación, commits y UI en **español** (es-CL por defecto). Códig
 - `db/` — `schema.sql` (tablas + RLS) y `migrations/` versionadas.
 - `docs/arquitectura` — arquitectura y `Supuestos_y_Pendientes.md`.
 - `docs/decisiones` — ADRs. `docs/producto` — flujos, requerimientos, investigación. `docs/design` — sistema de diseño. `docs/sprints` (backlog y planes), `docs/skills`.
+- **El repo es público: nada comercial va aquí.** Precios, costos, márgenes, mercado, competencia, posicionamiento, entrevistas, pitch, postulaciones e ideas de marketing viven en Drive, carpeta [Comercial](https://drive.google.com/drive/folders/1_aac5_tHlvmLht-WInXAfBCcPwRaOKC6). Copia local de trabajo en `docs/comercial/` (ignorada por git). En el repo se deja a lo más una línea con el enlace.
 - `html/` y `docs/legacy` — mockups antiguos; no son fuente de verdad.
+
+## Cómo escribir código (guías Karpathy)
+
+Adaptado de [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (MIT). Sesgo hacia la cautela por sobre la velocidad; en tareas triviales, usa criterio. Versión completa en inglés: skill `karpathy-guidelines` en `.claude/skills/`.
+
+1. **Piensa antes de programar.** No asumas ni escondas dudas. Explicita tus supuestos; si hay más de una interpretación, preséntalas en vez de elegir en silencio; si existe un camino más simple, dilo y discute cuando corresponda. Si algo no está claro, detente, nombra qué confunde y pregunta.
+2. **Simplicidad primero.** El mínimo código que resuelve lo pedido. Nada especulativo: sin features extra, sin abstracciones para un solo uso, sin "configurabilidad" no solicitada, sin manejo de errores para escenarios imposibles. Si escribiste 200 líneas y caben en 50, reescribe. Pregúntate: ¿un senior diría que esto está sobrediseñado?
+3. **Cambios quirúrgicos.** Toca solo lo necesario. No "mejores" código, comentarios ni formato vecinos; no refactorices lo que no está roto; respeta el estilo existente. Si ves código muerto ajeno, menciónalo, no lo borres. Sí elimina imports/variables/funciones que **tu** cambio dejó sin uso. Prueba: cada línea cambiada debe trazarse directo al pedido.
+4. **Ejecución guiada por objetivos.** Convierte la tarea en criterios verificables y repite hasta cumplirlos:
+   - "Agregar validación" → tests con entradas inválidas (`npm test`, Vitest), luego hacerlos pasar.
+   - "Arreglar el bug" → un test que lo reproduzca, luego hacerlo pasar.
+   - "Refactorizar X" → tests verdes antes y después.
+   En tareas de varios pasos, declara un plan breve: `1. [paso] → verificar: [chequeo]`. Cierra con la verificación de "Flujo de trabajo" (`lint`, `build`, móvil/escritorio).
+
+Funcionan si: los diffs traen menos cambios innecesarios, hay menos reescrituras por sobrediseño y las preguntas llegan antes de implementar, no después del error.
 
 ## Cómo trabajar con decisiones (ADRs)
 
@@ -75,6 +91,6 @@ Ver `docs/Revision_Flujos_Creador_Alumno_2026-10-12.md`. Resumen: postulación p
 
 ## Investigación y evidencia
 
-- Las cifras de mercado y retención en `docs/producto/` distinguen **verificado** de **hipótesis**. No cites una cifra como hecho sin su fuente primaria; marca lo no verificado.
-- Las entrevistas con creadores se organizan según se consigan; sus resultados se sintetizan en `docs/producto/` con citas etiquetadas (dolor, solución actual, gasto real, disparador de cambio). Valen más las conductas pasadas que las opiniones.
+- Las cifras de retención en `docs/producto/` y las de mercado (Drive, carpeta Comercial) distinguen **verificado** de **hipótesis**. No cites una cifra como hecho sin su fuente primaria; marca lo no verificado.
+- Las entrevistas con creadores se organizan según se consigan; sus resultados se sintetizan en la carpeta Comercial de Drive, nunca en el repo, con citas etiquetadas (dolor, solución actual, gasto real, disparador de cambio). Valen más las conductas pasadas que las opiniones.
 - Retención: separar siempre retención de conocimiento de retención del alumno (que no abandone).

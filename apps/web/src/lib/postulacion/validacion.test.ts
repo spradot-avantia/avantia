@@ -76,3 +76,11 @@ describe("resumen y etiquetas", () => {
     expect(etiquetaDe(DEDICACIONES, "consultor_coach")).toBe("Consultor o coach");
   });
 });
+
+describe("normalizarOrigen aplicada dos veces (página y servidor)", () => {
+  it.each([undefined, "directo", "DIRECTO", "<script>", "a-m2"])("no cambia el resultado con %s", (c) => {
+    const una = normalizarOrigen(c);
+    expect(normalizarOrigen(una)).toBe(una);
+    expect(una).toBe(c === "a-m2" ? "A-M2" : "directo");
+  });
+});

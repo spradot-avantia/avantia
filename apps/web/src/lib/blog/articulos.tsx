@@ -1,6 +1,6 @@
 // Artículos del blog de Avantia (/blog). El contenido vive en el repo como JSX:
 // sin CMS ni dependencias nuevas mientras sean pocos artículos. Ideas y palabras
-// clave en docs/producto/Blog_Ideas_SEO_2026-12-15.md.
+// clave en Blog_Ideas_SEO_2026-12-15.md (Drive, carpeta Comercial).
 // Regla: cada cifra lleva su fuente primaria en `fuentes`; lo no verificado se dice.
 
 import type { ReactNode } from "react";

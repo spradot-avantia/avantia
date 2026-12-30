@@ -5,7 +5,7 @@
 
 ## Contexto
 
-El video demo del MVP (B-48, Start-Up Chile Build) muestra a un alumno que paga un curso con Mercado Pago. El [ADR 020](020-pasarela-de-pago-mercado-pago.md) (Propuesta) describe la pasarela completa, pero su punto 2 (cuenta de cada creador por OAuth/Connect) depende de Q7 (comisión) y Q10 (Chile y medios), que siguen abiertas. Hace falta un cobro real de punta a punta sin cerrar esas preguntas.
+El video demo del MVP (B-48) muestra a un alumno que paga un curso con Mercado Pago. El [ADR 020](020-pasarela-de-pago-mercado-pago.md) (Propuesta) describe la pasarela completa, pero su punto 2 (cuenta de cada creador por OAuth/Connect) depende de Q7 (comisión) y Q10 (Chile y medios), que siguen abiertas. Hace falta un cobro real de punta a punta sin cerrar esas preguntas.
 
 ## Decisión
 
@@ -16,7 +16,7 @@ Implementar los puntos 1, 3, 4 y 5 del ADR 020 con **una sola cuenta de Mercado 
 3. **Acreditación única** `lib/pagos/acreditar.ts`: consulta el pago a la API (`Payment.get`) y exige `approved`, misma referencia, misma academia, CLP y monto igual al precio. La llaman la página de retorno (no confía en el `status` del query) y el webhook.
 4. **Webhook** con firma `x-signature` (HMAC-SHA256, `timingSafeEqual`, tolerancia de 5 min) validada antes de leer el cuerpo; 401 si falla.
 5. **Idempotencia**: índice único `pagos (tenant_id, referencia_externa)` (migración 0026) y transición condicional `pendiente → activa` (`activada_por = 'pago'`).
-6. Sin comisión de Avantia (coherente con ADR 041). El pago manual sigue igual.
+6. Sin split ni `marketplace_fee` (ADR 041). El pago manual sigue igual.
 7. `PAGOS_HABILITADOS=false` o la falta de `MERCADOPAGO_ACCESS_TOKEN` ocultan el botón de pago: el curso con precio vuelve al flujo manual.
 
 ## Alternativas descartadas

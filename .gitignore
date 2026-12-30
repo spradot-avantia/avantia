@@ -41,3 +41,22 @@ docs/2026-11-03 Creador y Alumno/
 .github/agents/
 .github/hooks/
 .github/skills/
+
+# comercial y Start-Up Chile: viven en Drive, no se suben al repo (es público)
+docs/startup_chile/
+docs/comercial/
+reports/
+research_notes/
+docs/presentaciones/*
+!docs/presentaciones/qr/
+docs/producto/Startup_Chile_BIG13_Postulacion.md
+docs/sprints/2026-11-09_Plan_Startup_Chile.md
+
+# cursos en preparación (no subir aún)
+docs/cursos/
+
+# salidas del video demo (incluyen la sesión de la creadora de prueba)
+test-results-demo/
+
+# salidas de Impeccable
+.impeccable/
