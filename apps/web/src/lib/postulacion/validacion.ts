@@ -85,7 +85,9 @@ export type DatosPostulacion = z.infer<typeof postulacionSchema>;
  * caracteres; cualquier otra cosa (o nada) queda como "directo".
  */
 export function normalizarOrigen(c: unknown): string {
-  return typeof c === "string" && /^[A-Za-z0-9-]{1,12}$/.test(c) ? c.toUpperCase() : "directo";
+  if (typeof c !== "string" || !/^[A-Za-z0-9-]{1,12}$/.test(c)) return "directo";
+  // La página y el servidor normalizan el mismo valor: "directo" no debe pasar a "DIRECTO".
+  return c.toLowerCase() === "directo" ? "directo" : c.toUpperCase();
 }
 
 /** Califica si tiene alumnos o contenido, puede publicar en 30 días o menos y dedicarle 2 horas o más. */
